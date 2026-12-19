@@ -1,6 +1,6 @@
 /* Кой пита, с какво изражение и с какъв балон. Без DOM и без React. */
 import { rotationAt, stretchAt, wrap } from '../lib/rotation.js';
-import { COVER_MEN, COVER_WOMEN, HOSTS } from './cast.js';
+import { COVER_BACKDROPS, COVER_MEN, COVER_WOMEN, HOSTS } from './cast.js';
 
 const WORRY = ['страх', 'тревог', 'притесн', 'тъга', 'плач', 'безпоко', 'несигур',
   'гняв', 'ядос', 'раздразн', 'напрегн', 'конфликт', 'скандал', 'карат'];
@@ -27,17 +27,21 @@ const turnAt = (step, offset) => wrap(Math.floor((step + offset) / 2), 2);
 
 /** Заглавната картинка: мъжете са от едната страна, жените от другата. Всяка
  *  стъпка сменя само единия, ту отляво, ту отдясно; другият остава на място.
- *  onStage казва кой е в кадър. Страните и първата двойка зависят от зърното. */
+ *  onStage казва кой е в кадър. Фонът се сменя заедно с мъжа. Страните и първата двойка зависят от зърното. */
 export const coverFor = (seed, step) => {
   const menLeft = rotationAt(SIDES, TURN_SEED + seed, 0) === 'left';
   const shift = wrap(seed, 4); // откъде започва четворката двойки
+  const at = step + shift;
   const row = (characters, side, offset) => characters.map((character, i) => (
-    { character, side, onStage: i === turnAt(step + shift, offset) }));
+    { character, side, onStage: i === turnAt(at, offset) }));
+  const menOffset = menLeft ? 0 : 1;
+  const choices = COVER_BACKDROPS.get(COVER_MEN[turnAt(at, menOffset)]);
   return {
     actors: [
       ...row(menLeft ? COVER_MEN : COVER_WOMEN, 'left', 0),
       ...row(menLeft ? COVER_WOMEN : COVER_MEN, 'right', 1),
     ],
+    backdrop: choices[wrap(Math.floor((at + menOffset) / 4), choices.length)],
     speaker: rotationAt(SIDES, SIDE_SEED + seed, wrap(step, SPEAKER_CYCLE)),
   };
 };

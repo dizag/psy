@@ -1,0 +1,13 @@
+.backdrop-fade {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+
+  & > * {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0s .5s; /* старият стои отдолу, докато новият се покаже */
+  }
+  & > [data-current='true'] { z-index: 1; opacity: 1; transition: opacity .5s ease-out; }
+}

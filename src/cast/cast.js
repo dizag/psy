@@ -33,6 +33,12 @@ const humphMan = {
 export const COVER_MEN = [blondMan, humphMan];
 export const COVER_WOMEN = [bandanaWoman, blondeWoman];
 
+/** Фоновете на заглавната картинка вървят с мъжа; при няколко се редуват. */
+export const COVER_BACKDROPS = new Map([
+  [blondMan, ['rings', 'halftone']],
+  [humphMan, ['rays']],
+]);
+
 /** Водещите на тестовете; всеки винаги е на своя фон. */
 export const HOSTS = [
   { character: blondeWoman, backdrop: 'rings' },

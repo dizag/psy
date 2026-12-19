@@ -5,7 +5,7 @@ import assert from "node:assert";
 import { fileURLToPath } from "node:url";
 import * as core from "../src/core.js";
 import { rotationAt } from "../src/lib/rotation.js";
-import { COVER_MEN } from "../src/cast/cast.js";
+import { COVER_BACKDROPS, COVER_MEN } from "../src/cast/cast.js";
 import { coverFor, hostFor } from "../src/cast/casting.js";
 import { hyphenateLong } from "../src/lib/hyphenate.js";
 import { choicesOf, lineOf, picksOf } from "../src/lib/choices.js";
@@ -194,6 +194,23 @@ t("casting: each cover step replaces one character, man facing woman", () => {
       pairs.add(a.alt + b.alt);
     }
     assert.equal(pairs.size, 4);
+  }
+});
+
+t("casting: the cover backdrop changes only together with the man", () => {
+  for (let seed = 0; seed < 50; seed++) {
+    const used = new Set();
+    const at = step => {
+      const { actors, backdrop } = coverFor(seed, step);
+      return { backdrop, man: actors.find(a => a.onStage && COVER_MEN.includes(a.character)).character };
+    };
+    for (let step = -20; step < 20; step++) {
+      const now = at(step), next = at(step + 1);
+      used.add(now.backdrop);
+      assert.equal(now.backdrop !== next.backdrop, now.man !== next.man);
+      assert.ok(COVER_BACKDROPS.get(now.man).includes(now.backdrop));
+    }
+    assert.equal(used.size, 3);
   }
 });
 

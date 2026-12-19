@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { BackdropFade } from './BackdropFade.jsx';
 import { Balloon } from './Balloon.jsx';
 import { Host } from './Host.jsx';
 import { Panel } from './Panel.jsx';
@@ -11,8 +12,9 @@ const ratioOf = ({ width, height }) => width / height;
 /** Заглавната картинка: двама герои един срещу друг, балонът е между тях, а
  *  footer – под него. actors са всички герои със страна ('left' | 'right') и
  *  onStage; от всяка страна в кадър е точно един, другите чакат зад ръба.
+ *  backdrop е един от backdrops.
  *  step се сменя при всяка реплика. */
-export function Cover({ actors, backdrop, speaker, step, footer, children }) {
+export function Cover({ actors, backdrops, backdrop, speaker, step, footer, children }) {
   const field = useRef(null), balloon = useRef(null), speaking = useRef(null);
   const at = side => actors.find(a => a.onStage && a.side === side).character;
   const { mouth } = at(speaker);
@@ -27,7 +29,8 @@ export function Cover({ actors, backdrop, speaker, step, footer, children }) {
       '--right-ratio': ratioOf(at('right')),
     }}>
       <div className="cover-scene">
-        <Panel ref={field} backdrop={backdrop}>
+        <Panel ref={field}>
+          <BackdropFade names={backdrops} current={backdrop} />
           {actors.map(({ character, side, onStage }) => (
             <div key={character.alt} ref={onStage && side === speaker ? speaking : null}
               className="cover-actor" data-side={side} data-on-stage={onStage}
