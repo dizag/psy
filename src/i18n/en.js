@@ -53,7 +53,6 @@ export default {
   'result.yes': 'yes',
   'result.no': 'no',
   'result.no_answer': 'no answer',
-  'result.notes': 'Notes on the accuracy of the text',
 
   'cast.blonde_woman': 'Blonde woman',
   'cast.bandana_woman': 'Dark-haired woman with a red polka-dot bandana',

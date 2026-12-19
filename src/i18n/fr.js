@@ -53,7 +53,6 @@ export default {
   'result.yes': 'oui',
   'result.no': 'non',
   'result.no_answer': 'sans réponse',
-  'result.notes': 'Remarques sur l’exactitude du texte',
 
   'cast.blonde_woman': 'Femme blonde',
   'cast.bandana_woman': 'Femme brune avec un bandana rouge à pois',

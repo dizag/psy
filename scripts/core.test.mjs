@@ -259,7 +259,6 @@ t("translated tests: nothing shown stays in Bulgarian, scores are the same", () 
       const note = `${lang} ${f}`, clean = s => assert(s && !/[А-Яа-я]/.test(s), `${note}: ${s}`);
       clean(d.title); if (d.instructions) clean(d.instructions); if (d.checklist_prompt) clean(d.checklist_prompt);
       assert.strictEqual(titles.find(m => m.id === d.id).title, d.title, note);
-      (d.data_gaps ?? []).forEach(clean);
       d.questions.forEach((q, i) => {
         clean(q.text); if (d.answer_mode === "checkbox" && q.section) clean(q.section);
         assert.deepStrictEqual({ ...q, text: 0, options: 0, section: 0 }, { ...source.questions[i], text: 0, options: 0, section: 0 }, note);

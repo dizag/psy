@@ -54,7 +54,6 @@ export default {
   'result.yes': 'да',
   'result.no': 'не',
   'result.no_answer': 'няма отговор',
-  'result.notes': 'Бележки за точността на текста',
 
   'cast.blonde_woman': 'Руса жена',
   'cast.bandana_woman': 'Тъмнокоса жена с червена кърпа на точки',

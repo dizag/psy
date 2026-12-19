@@ -91,12 +91,6 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
           <p className="meaning">{meaning.text || t(`result.${meaning.note ?? 'no_text'}`)}</p>
         </BalloonCloseup>
         <Review test={test} answers={answers} points={res.perQuestion} />
-        {test.data_gaps?.length > 0 && (
-          <details className="card">
-            <summary>{t('result.notes')}</summary>
-            <ul className="gaps">{test.data_gaps.map(g => <li key={g}>{g}</li>)}</ul>
-          </details>
-        )}
       </Tray>
     </main>
   );
