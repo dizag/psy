@@ -1,0 +1,25 @@
+.banner-pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+
+  &::after { content: ''; position: absolute; inset: 0; } /* целият балон се натиска */
+  &:focus-visible { outline: none; }
+  &:focus-visible::after { outline: 3px solid #111; outline-offset: -8px; border-radius: 20px; }
+
+  & strong {
+    display: block;
+    font: 700 clamp(1.125rem, 3.6vw, 2.25rem)/1.2 var(--font-balloon);
+    text-wrap: balance;
+  }
+  & span {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+  }
+  &:hover span { background: #ffd23f; }
+}

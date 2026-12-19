@@ -21,6 +21,9 @@ export const hostFor = (testNumber, index) => {
   };
 };
 
+/** Кой от двамата на заглавната картинка говори на дадената стъпка. */
+export const coverSpeakerFor = (seed, step) => rotationAt(SIDES, SIDE_SEED + seed, step);
+
 export function expressionFor(text = '') {
   const t = text.toLowerCase();
   return WORRY.some(k => t.includes(k)) ? 'worried' : 'calm';

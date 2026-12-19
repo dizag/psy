@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { COVER } from '../cast/cast.js';
-import { Cover } from '../components/Cover.jsx';
+import { TestBanner } from '../components/TestBanner.jsx';
 import './Catalog.css';
 
 const matches = (m, s) => !s || `${m.id} ${m.number} ${m.title}`.toLowerCase().includes(s);
+const isPlayable = m => m.status === 'ok';
 const UNAVAILABLE = { missing: 'Липсва в книгата', partial: 'Непълен, не се попълва' };
 
 function TestRow({ test, onPick }) {
-  const playable = test.status === 'ok';
+  const playable = isPlayable(test);
   return (
     <li>
       <button type="button" className="test-row" disabled={!playable} onClick={() => onPick(test)}>
@@ -28,10 +28,8 @@ export function Catalog({ manifest, onPick }) {
   const list = manifest.filter(m => matches(m, query.trim().toLowerCase()));
   return (
     <main className="catalog">
-      <Cover {...COVER}>
-        <h1>Пси-Тест</h1>
-        <p className="catalog-lead">Ние питаме, ти отговаряш. Кой тест да бъде?</p>
-      </Cover>
+      <h1 className="catalog-name">Пси-Тест</h1>
+      <TestBanner tests={manifest.filter(isPlayable)} onPick={onPick} />
       <div className="catalog-bar">
         <h2>Тестове</h2>
         <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"

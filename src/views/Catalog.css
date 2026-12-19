@@ -3,8 +3,8 @@
   margin: 0 auto;
   padding: 16px 16px 56px;
 
-  & h1 { white-space: nowrap; font: 700 clamp(1.5rem, 6vw, 4.2rem)/1 var(--font-balloon); }
-  & .catalog-lead { margin-top: 10px; font-size: clamp(1rem, 2vw, 1.375rem); line-height: 1.3; text-wrap: balance; }
+  /* Името е само за екранни четци и търсачки; на екрана говори банерът. */
+  & .catalog-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   & .catalog-bar {
     display: flex;
@@ -54,7 +54,7 @@
     font-variant-numeric: tabular-nums;
   }
   & .tmain { align-self: center; padding: 12px 16px; line-height: 1.3; }
-  & strong { display: block; font-weight: 650; font-size: 1.0625rem; }
+  & .tmain strong { display: block; font-weight: 650; font-size: 1.0625rem; }
   & .tmeta { display: block; margin-top: 4px; color: var(--muted); font-size: .9375rem; }
   & .test-row:hover:not(:disabled) { background: var(--yellow); color: #111; }
   & .test-row:hover:not(:disabled) .tmeta { color: #333; }
