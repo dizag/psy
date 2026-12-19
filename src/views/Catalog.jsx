@@ -28,10 +28,9 @@ export function Catalog({ manifest, onPick }) {
   const list = manifest.filter(m => matches(m, query.trim().toLowerCase()));
   return (
     <main className="catalog">
-      <h1 className="catalog-name">Пси-Тест</h1>
       <TestBanner tests={manifest.filter(isPlayable)} onPick={onPick} />
       <div className="catalog-bar">
-        <h2>Тестове</h2>
+        <h1>Тестове</h1>
         <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"
           value={query} onChange={e => setQuery(e.target.value)} />
       </div>

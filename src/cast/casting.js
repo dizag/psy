@@ -1,6 +1,6 @@
 /* Кой пита, с какво изражение и с какъв балон. Без DOM и без React. */
 import { rotationAt, stretchAt } from '../lib/rotation.js';
-import { HOSTS } from './cast.js';
+import { COVER_COUPLES, HOSTS } from './cast.js';
 
 const WORRY = ['страх', 'тревог', 'притесн', 'тъга', 'плач', 'безпоко', 'несигур',
   'гняв', 'ядос', 'раздразн', 'напрегн', 'конфликт', 'скандал', 'карат'];
@@ -21,8 +21,17 @@ export const hostFor = (testNumber, index) => {
   };
 };
 
-/** Кой от двамата на заглавната картинка говори на дадената стъпка. */
-export const coverSpeakerFor = (seed, step) => rotationAt(SIDES, SIDE_SEED + seed, step);
+/** Кои двама са на заглавната картинка на дадената стъпка, кой къде стои и кой
+ *  говори. На всяка стъпка поне единият е нов. */
+export const coverFor = (seed, step) => {
+  const [man, woman] = rotationAt(COVER_COUPLES, seed, step);
+  const manIsLeft = rotationAt(SIDES, TURN_SEED + seed, step) === 'left';
+  return {
+    left: manIsLeft ? man : woman,
+    right: manIsLeft ? woman : man,
+    speaker: rotationAt(SIDES, SIDE_SEED + seed, step),
+  };
+};
 
 export function expressionFor(text = '') {
   const t = text.toLowerCase();

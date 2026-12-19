@@ -5,7 +5,8 @@ import assert from "node:assert";
 import { fileURLToPath } from "node:url";
 import * as core from "../src/core.js";
 import { rotationAt } from "../src/lib/rotation.js";
-import { hostFor } from "../src/cast/casting.js";
+import { COVER_COUPLES } from "../src/cast/cast.js";
+import { coverFor, hostFor } from "../src/cast/casting.js";
 import { hyphenateLong } from "../src/lib/hyphenate.js";
 import { choicesOf, lineOf, picksOf } from "../src/lib/choices.js";
 
@@ -175,6 +176,17 @@ t("rotation: stable per test, no repeats in a row, even shares", () => {
     orders.add(run.join(""));
   }
   assert(orders.size > 55);
+});
+
+t("casting: the cover always has a man and a woman, and someone new each step", () => {
+  const men = new Set(COVER_COUPLES.map(([man]) => man));
+  for (let seed = 0; seed < 200; seed++) {
+    for (let step = 0; step < 21; step++) {
+      const now = coverFor(seed, step), next = coverFor(seed, step + 1);
+      assert.notEqual(men.has(now.left), men.has(now.right));
+      assert.ok([next.left, next.right].some(c => c !== now.left && c !== now.right));
+    }
+  }
 });
 
 t("casting: a host stays 1-3 questions in place, then another one comes", () => {

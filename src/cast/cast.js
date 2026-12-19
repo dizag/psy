@@ -29,8 +29,9 @@ const humphMan = {
   frames: { calm: 'humph_man' },
 };
 
-/** Заглавната картинка: мъж и жена. Русият мъж не води тестове. */
-export const COVER = { left: blondMan, right: bandanaWoman, backdrop: 'rings' };
+/** Двойките на заглавната картинка: винаги мъж и жена. Русият мъж не води тестове. */
+export const COVER_COUPLES = [blondMan, humphMan].flatMap(man =>
+  [bandanaWoman, blondeWoman].map(woman => [man, woman]));
 
 /** Водещите на тестовете; всеки винаги е на своя фон. */
 export const HOSTS = [
@@ -41,6 +42,9 @@ export const HOSTS = [
 
 export const frameSrc = (character, expression) =>
   `visuals/${character.frames[expression] ?? character.frames.calm}.webp`;
+
+/** Кадрите от заглавната картинка, за предварително зареждане. */
+export const COVER_FRAMES = [...new Set(COVER_COUPLES.flat())].map(c => frameSrc(c, 'calm'));
 
 /** Всички кадри на водещите, за предварително зареждане. */
 export const HOST_FRAMES = HOSTS.flatMap(({ character }) =>
