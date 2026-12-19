@@ -7,8 +7,8 @@ import './Cover.css';
 
 const IN_FRONT = 0.1; // опашката спира пред устата
 
-/** Заглавната картинка: двете водещи една срещу друга, балонът е между тях.
- *  Говори лявата; дясната е огледална, защото всички рисунки гледат надясно. */
+/** Заглавната картинка: двама герои един срещу друг, балонът е между тях.
+ *  Говори левият; десният е огледален, защото всички рисунки гледат надясно. */
 export function Cover({ left, right, backdrop, children }) {
   const field = useRef(null), balloon = useRef(null), speaker = useRef(null);
   const layout = useBalloonLayout({

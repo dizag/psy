@@ -15,7 +15,17 @@ const bandanaWoman = {
   frames: { calm: 'calm_woman' },
 };
 
-/** Двете водещи и фонът зад всяка от тях. Заедно са само на заглавната картинка. */
+const blondMan = {
+  alt: 'Рус мъж',
+  width: 920, height: 1100,
+  mouth: { x: 0.9, y: 0.77 },
+  frames: { calm: 'surprised_man' },
+};
+
+/** Заглавната картинка: мъж и жена. Мъжът не води тестове. */
+export const COVER = { left: blondMan, right: bandanaWoman, backdrop: 'rings' };
+
+/** Водещите на тестовете и фонът зад всяка от тях. */
 export const HOSTS = [
   { character: blondeWoman, backdrop: 'rings' },
   { character: bandanaWoman, backdrop: 'halftone' },

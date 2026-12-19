@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { HOSTS } from '../cast/cast.js';
+import { COVER } from '../cast/cast.js';
 import { Cover } from '../components/Cover.jsx';
 import './Catalog.css';
-
-const [LEFT, RIGHT] = HOSTS;
 
 const matches = (m, s) => !s || `${m.id} ${m.number} ${m.title}`.toLowerCase().includes(s);
 const UNAVAILABLE = { missing: 'Липсва в книгата', partial: 'Непълен, не се попълва' };
@@ -30,7 +28,7 @@ export function Catalog({ manifest, onPick }) {
   const list = manifest.filter(m => matches(m, query.trim().toLowerCase()));
   return (
     <main className="catalog">
-      <Cover left={LEFT.character} right={RIGHT.character} backdrop="rings">
+      <Cover {...COVER}>
         <h1>Пси-Тест</h1>
         <p className="catalog-lead">Ние питаме, ти отговаряш. Кой тест да бъде?</p>
       </Cover>
