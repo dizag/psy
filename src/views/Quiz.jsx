@@ -4,10 +4,10 @@ import { hostFor, expressionFor, balloonShapeFor } from '../cast/casting.js';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
 import { choicesOf, lineOf, picksOf } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
-import { AnswerTray } from '../components/AnswerTray.jsx';
 import { Button } from '../components/Button.jsx';
 import { Choices } from '../components/Choices.jsx';
 import { Stage } from '../components/Stage.jsx';
+import { Tray } from '../components/Tray.jsx';
 import './Quiz.css';
 
 const CHECK_HINT = 'Отбележи всичко, което се отнася за теб.';
@@ -59,7 +59,7 @@ export function Quiz({ test, run, onExit }) {
         {isCheck && <p className="qhint">{CHECK_HINT}</p>}
       </Stage>
 
-      <AnswerTray tone={host.backdrop}>
+      <Tray tone={host.backdrop}>
         {isCheck ? (
           <>
             <Checklist questions={page.qs} answers={answers} onToggle={run.toggle} />
@@ -69,7 +69,7 @@ export function Quiz({ test, run, onExit }) {
           <Choices key={question.id} choices={choicesOf(test, question)} picks={picksOf(question)}
             value={answers[question.id]} onAnswer={value => run.answer(question.id, value)} />
         )}
-      </AnswerTray>
+      </Tray>
 
       {test.instructions && (
         <details className="quiz-help"><summary>Указания към теста</summary><p>{test.instructions}</p></details>

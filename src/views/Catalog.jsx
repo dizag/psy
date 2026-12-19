@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { SHOW_BACKDROPS, useTestShow } from '../hooks/useTestShow.js';
 import { TestBanner } from '../components/TestBanner.jsx';
+import { Tray } from '../components/Tray.jsx';
 import './Catalog.css';
 
 const matches = (m, s) => !s || `${m.id} ${m.number} ${m.title}`.toLowerCase().includes(s);
@@ -25,19 +27,21 @@ function TestRow({ test, onPick }) {
 
 export function Catalog({ manifest, onPick }) {
   const [query, setQuery] = useState('');
+  const show = useTestShow(manifest.filter(isPlayable));
   const list = manifest.filter(m => matches(m, query.trim().toLowerCase()));
   return (
     <main className="catalog">
-      <TestBanner tests={manifest.filter(isPlayable)} onPick={onPick} />
+      <TestBanner show={show} onPick={onPick} />
       <div className="catalog-bar">
         <h1>Тестове</h1>
         <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"
           value={query} onChange={e => setQuery(e.target.value)} />
       </div>
-      <ul className="tests">
-        {list.map(m => <TestRow key={m.id} test={m} onPick={onPick} />)}
-      </ul>
-      {list.length === 0 && <p className="catalog-empty">Няма тест с „{query}“. Опитай с друга дума.</p>}
+      <Tray tone={show.cover.backdrop} tones={SHOW_BACKDROPS}>
+        {list.length > 0
+          ? <ul className="tests">{list.map(m => <TestRow key={m.id} test={m} onPick={onPick} />)}</ul>
+          : <p className="catalog-empty">Няма тест с „{query}“. Опитай с друга дума.</p>}
+      </Tray>
     </main>
   );
 }

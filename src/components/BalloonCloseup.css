@@ -1,0 +1,12 @@
+.balloon-closeup {
+  margin-top: 8px;
+  margin-inline: calc(-1 * var(--tray-pad, 0px));
+
+  & svg { display: block; width: 100%; height: clamp(38px, 6vw, 58px); }
+  & path { fill: var(--surface); stroke: var(--line); stroke-width: 4; stroke-linejoin: round; }
+  & .balloon-closeup-text {
+    margin-block: -1px; /* без цепка между ръба и текста */
+    padding: 4px max(20px, (100% - 70ch) / 2) 8px;
+    background: var(--surface);
+  }
+}

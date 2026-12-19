@@ -3,8 +3,11 @@ import { score, interpret, maxScore } from '../core.js';
 import { hostFor } from '../cast/casting.js';
 import { chosenLabel, lineOf } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
+import { BalloonCloseup } from '../components/BalloonCloseup.jsx';
 import { Button } from '../components/Button.jsx';
 import { Stage } from '../components/Stage.jsx';
+import { TitleBalloon } from '../components/TitleBalloon.jsx';
+import { Tray } from '../components/Tray.jsx';
 import './Result.css';
 
 const NO_KEY = 'В книгата няма тълкуване за този резултат.';
@@ -35,7 +38,7 @@ function answerLabel(test, q, value) {
 
 function Review({ test, answers, points }) {
   return (
-    <details className="review">
+    <details className="card review">
       <summary>Моите отговори</summary>
       <ol>
         {test.questions.map(q => (
@@ -54,35 +57,38 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
   const [age, setAge] = useState(ages?.[0].id ?? null);
   const res = score(test, answers);
   const meaning = interpret(test, { ...res, age });
+  const host = hostFor(test.number, beat);
   return (
     <main className="result">
       <header className="result-head">
         <Button onClick={onExit}>Всички тестове</Button>
         <Button onClick={onRestart}>Отначало</Button>
       </header>
-      <Stage host={hostFor(test.number, beat)} shape="shout">
+      <Stage host={host} shape="shout">
         <h1>{hyphenateLong(test.title)}</h1>
         <Headline test={test} res={res} />
       </Stage>
-      {ages && (
-        <div className="agepick" role="group" aria-label="Възраст">
-          <span>Възраст</span>
-          {ages.map(a => (
-            <button key={a.id} type="button" aria-pressed={age === a.id} onClick={() => setAge(a.id)}>{a.label}</button>
-          ))}
-        </div>
-      )}
-      <section className="meaning">
-        <h2>Какво означава</h2>
-        <p>{meaning.text || meaning.note || NO_KEY}</p>
-      </section>
-      <Review test={test} answers={answers} points={res.perQuestion} />
-      {test.data_gaps?.length > 0 && (
-        <details>
-          <summary>Бележки за точността на текста</summary>
-          <ul className="gaps">{test.data_gaps.map(g => <li key={g}>{g}</li>)}</ul>
-        </details>
-      )}
+      <Tray tone={host.backdrop}>
+        {ages && (
+          <div className="agepick" role="group" aria-label="Възраст">
+            <span>Възраст</span>
+            {ages.map(a => (
+              <button key={a.id} type="button" aria-pressed={age === a.id} onClick={() => setAge(a.id)}>{a.label}</button>
+            ))}
+          </div>
+        )}
+        <TitleBalloon>Какво означава</TitleBalloon>
+        <BalloonCloseup>
+          <p className="meaning">{meaning.text || meaning.note || NO_KEY}</p>
+        </BalloonCloseup>
+        <Review test={test} answers={answers} points={res.perQuestion} />
+        {test.data_gaps?.length > 0 && (
+          <details className="card">
+            <summary>Бележки за точността на текста</summary>
+            <ul className="gaps">{test.data_gaps.map(g => <li key={g}>{g}</li>)}</ul>
+          </details>
+        )}
+      </Tray>
     </main>
   );
 }

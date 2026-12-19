@@ -1,26 +1,31 @@
 /* Едър план на мотива от сцената: поне 4 пъти по-голям и изрязан встрани от
  * центъра, за да не я повтаря. --a и --b са двата приглушени цвята. */
-.answer-tray {
+.tray {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   margin-top: 10px;
-  padding: 14px;
+  --tray-pad: 14px; /* за съдържание, което стига до самата рамка */
+  padding: var(--tray-pad);
   border: 4px solid #111;
   border-radius: 18px;
 
-  &[data-tone='rings'] {
+  & > .backdrop-fade { z-index: -1; }
+  & [data-backdrop='rings'] {
     --a: light-dark(#b4daf5, #12324f);
     --b: light-dark(#dceefb, #1b4c75);
     background: repeating-radial-gradient(circle at 88% 190px, var(--a) 0 136px, var(--b) 137px 248px, var(--a) 249px);
   }
-  &[data-tone='halftone'] {
+  & [data-backdrop='halftone'] {
     --a: light-dark(#f8cbc3, #4d1b1b);
     --b: light-dark(#fde6b8, #7a3b27);
     background: radial-gradient(circle, var(--b) 118px, transparent 119px) -150px -130px / 340px 340px, var(--a);
   }
-  &[data-tone='rays'] {
+  & [data-backdrop='rays'] {
     --a: light-dark(#fff3c6, #42340f);
     --b: light-dark(#ffdf7d, #614e1c);
     background: repeating-conic-gradient(from 8deg at 12% -90px, var(--a) 0 17deg, var(--b) 17.2deg 34deg);
   }
 
-  @media (max-width: 560px) { padding: 12px; }
+  @media (max-width: 560px) { --tray-pad: 12px; }
 }

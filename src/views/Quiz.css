@@ -45,6 +45,9 @@
     cursor: pointer;
   }
   & .checklist label:has(:checked) { border-color: #111; background: var(--yellow); color: #111; }
+  @media (hover: hover) {
+    & .checklist label:hover { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+  }
   & .checklist label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
   & .checklist input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #111; outline: none; }
   & .quiz-next { display: grid; justify-content: center; margin-top: 14px; }

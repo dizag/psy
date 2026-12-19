@@ -9,7 +9,7 @@
   & .bigscore small { display: block; margin-top: 6px; font-size: 1.0625rem; font-weight: 400; }
   & .axes { margin-top: 8px; font-size: 1.125rem; }
 
-  & .agepick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; font-weight: 600; }
+  & .agepick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 600; }
   & .agepick button {
     min-height: 44px;
     padding: 6px 16px;
@@ -20,13 +20,15 @@
   }
   & .agepick button[aria-pressed='true'] { background: var(--yellow); color: #111; }
 
-  & .meaning, & details { max-width: 70ch; margin-inline: auto; }
-  & .agepick { max-width: 70ch; margin-inline: auto; }
-  & .meaning { margin-block: 32px 24px; }
-  & h2 { margin-bottom: 12px; font-size: 1.75rem; font-weight: 800; }
-  & .meaning p { font-size: 1.125rem; line-height: 1.65; white-space: pre-wrap; }
+  & .card {
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    padding-inline: max(16px, (100% - 70ch) / 2); /* редът не става по-дълъг от 70 знака */
+    margin-top: 10px;
+  }
+  & .meaning { font-size: 1.125rem; line-height: 1.65; white-space: pre-wrap; }
 
-  & details { border-top: 1px solid var(--hairline); }
   & summary { padding: 14px 0; font-weight: 650; }
   & .review li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--hairline); }
   & .review b { color: var(--blue); font-weight: 650; }

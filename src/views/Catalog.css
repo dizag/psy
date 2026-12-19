@@ -55,8 +55,8 @@
   & .tmeta { display: block; margin-top: 4px; color: var(--muted); font-size: .9375rem; }
   & .test-row:hover:not(:disabled) { background: var(--yellow); color: #111; }
   & .test-row:hover:not(:disabled) .tmeta { color: #333; }
-  & .test-row:disabled { border-color: var(--hairline); background: none; }
+  & .test-row:disabled { border-color: var(--hairline); }
   & .test-row:disabled .tnum { background: var(--hairline); color: var(--text); }
   & .test-row:disabled strong { color: var(--muted); }
-  & .catalog-empty { padding: 24px 0; color: var(--muted); }
+  & .catalog-empty { padding: 24px 8px; font-weight: 600; }
 }

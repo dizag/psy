@@ -32,6 +32,8 @@
   & .opts-count { grid-column: 1 / -1; text-align: center; font-weight: 600; }
 
   @media (hover: hover) {
+    /* Синьо, а не зелено или червено: те подсказват верен и грешен отговор. */
+    & .opt:hover { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
     & .opt:not([aria-pressed='true']):hover { background: var(--hover); }
   }
   @media (hover: none) { & kbd { display: none; } }
