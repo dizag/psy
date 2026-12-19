@@ -1,5 +1,5 @@
 .wizard {
-  max-width: 960px;
+  max-width: var(--column);
   margin: 0 auto;
   padding: 12px 16px 40px;
 

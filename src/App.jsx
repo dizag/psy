@@ -9,10 +9,9 @@ import { Notice } from './views/Notice.jsx';
 import { TestSession } from './views/TestSession.jsx';
 
 /** Текущият екран: съобщение, списъкът с тестове или избраният тест. */
-function Screen() {
+function Screen({ picked, setPicked }) {
   const t = useText();
   const [language] = useLanguage();
-  const [picked, setPicked] = useState(null);
   const manifest = useTestFile('tests.json', language);
   const test = useTestFile(picked?.file ?? null, language);
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [picked]);
@@ -25,5 +24,11 @@ function Screen() {
 }
 
 export default function App() {
-  return <TextProvider><Screen /><SiteFooter /></TextProvider>;
+  const [picked, setPicked] = useState(null);
+  return (
+    <TextProvider>
+      <Screen picked={picked} setPicked={setPicked} />
+      <SiteFooter wide={!picked} />
+    </TextProvider>
+  );
 }

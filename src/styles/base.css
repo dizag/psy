@@ -10,6 +10,9 @@
   --yellow: #fbd43c;
   --red: light-dark(#c92318, #ff8073);
   --blue: light-dark(#0f6cad, #6cc0f5);
+  /* Ширина на колоната заедно с полетата: списък и тест. */
+  --column-wide: 1080px;
+  --column: 960px;
   --font-ui: 'Rubik Variable', system-ui, sans-serif;
   --font-balloon: 'Balsamiq Sans', 'Rubik Variable', system-ui, sans-serif;
 }

@@ -1,5 +1,5 @@
 .catalog {
-  max-width: 1080px;
+  max-width: var(--column-wide);
   margin: 0 auto;
   padding: 16px 16px 56px;
 

@@ -1,14 +1,18 @@
+/* Същата колона като екрана над нея, за да съвпадат краищата. */
 .site-footer {
-  border-top: 1px solid var(--hairline);
-  background: var(--surface);
-  padding: 4px 16px calc(4px + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 0 16px env(safe-area-inset-bottom);
+
+  &[data-wide] { max-width: var(--column-wide); }
 
   & .site-footer-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-width: 1048px;
-    margin: 0 auto;
+    padding: 4px 0;
+    border-top: 1px solid var(--hairline);
   }
   & .site-footer-tools { display: flex; align-items: center; gap: 8px; }
   & a {
