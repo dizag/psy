@@ -3,5 +3,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './', // относителни пътища: работи и в подпапка (GitHub Pages)
   plugins: [react()],
 })
