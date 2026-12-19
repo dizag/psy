@@ -177,14 +177,19 @@ t("rotation: stable per test, no repeats in a row, even shares", () => {
   assert(orders.size > 55);
 });
 
-t("casting: each host appears on both sides, never over 3 in a row on one", () => {
-  const seen = new Set();
+t("casting: a host stays 1-3 questions in place, then another one comes", () => {
+  const seen = new Set(), lengths = new Set();
   for (let test = 1; test <= 60; test++) {
-    const run = Array.from({ length: 40 }, (_, i) => hostFor(test, i));
-    assert.strictEqual(run.filter(h => h.side === "left").length, 20);
-    assert.doesNotMatch(run.map(h => h.side[0]).join(""), /l{4}|r{4}/);
-    run.forEach(h => seen.add(h.character.alt + h.side));
+    const turns = [];
+    for (let i = 0; i < 60; i++) {
+      const { character, side } = hostFor(test, i), last = turns.at(-1);
+      if (last?.who === character.alt) { assert.strictEqual(side, last.side); last.n++; }
+      else turns.push({ who: character.alt, side, n: 1 });
+      seen.add(character.alt + side);
+    }
+    turns.slice(0, -1).forEach(t => lengths.add(t.n)); // последният може да е прекъснат
   }
+  assert.deepStrictEqual([...lengths].sort(), [1, 2, 3]);
   assert.strictEqual(seen.size, 6);
 });
 

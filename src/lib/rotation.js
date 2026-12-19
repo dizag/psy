@@ -31,3 +31,12 @@ export function rotationAt(items, seed, index) {
   }
   return round[index % items.length];
 }
+
+/** Номерът на отрязъка, в който попада index, когато редицата е нарязана на
+ *  отрязъци със случайна дължина от min до max. */
+export function stretchAt(seed, index, { min, max }) {
+  const random = randomFrom(seed);
+  let stretch = -1;
+  for (let end = 0; end <= index; stretch++) end += min + Math.floor(random() * (max - min + 1));
+  return stretch;
+}
