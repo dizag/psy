@@ -32,11 +32,9 @@ export function Catalog({ manifest, onPick }) {
   return (
     <main className="catalog">
       <TestBanner show={show} onPick={onPick} />
-      <div className="catalog-bar">
-        <h1>Тестове</h1>
-        <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"
-          value={query} onChange={e => setQuery(e.target.value)} />
-      </div>
+      <h1>Тестове</h1>
+      <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"
+        value={query} onChange={e => setQuery(e.target.value)} />
       <Tray tone={show.cover.backdrop} tones={SHOW_BACKDROPS}>
         {list.length > 0
           ? <ul className="tests">{list.map(m => <TestRow key={m.id} test={m} onPick={onPick} />)}</ul>
