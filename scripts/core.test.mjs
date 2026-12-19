@@ -116,15 +116,15 @@ t("T30 best answers → 18 т. (макс.), лента 14–18", () => {
 
 // ---- T32: profile axes with the 21-point norm ----
 if (fs.existsSync(path.join(DIR, "T32.json"))) {
-  t("T32 axes sum 7×3=21 → нормално; долу → предупреждение", () => {
+  t("T32 axes 7×4=28 → в нормата; 7×1=7 → предупреждение", () => {
     const d = load("T32");
     const hi = {}, lo = {};
     for (const q of d.questions) { hi[q.id] = "p3"; lo[q.id] = "p0"; }
     const rh = core.score(d, hi), rl = core.score(d, lo);
     assert(Object.keys(rh.axes).length >= 2, "axes: " + JSON.stringify(Object.keys(rh.axes)));
-    for (const [k, v] of Object.entries(rh.axes)) assert.strictEqual(v, 21, `axis ${k}=${v}, expected 21`);
+    for (const [k, v] of Object.entries(rh.axes)) assert.strictEqual(v, 28, `axis ${k}=${v}, expected 28`);
     const ih = core.interpret(d, rh), il = core.interpret(d, rl);
-    assert(ih.text, "no text at 21");
+    assert(ih.text.includes("в нормата") && !ih.text.includes("под нормата"), "28 must be in the norm: " + ih.text);
     assert(/по-внимателен|по-активно/.test(il.text), "low axes must warn: " + il.text.slice(0, 90));
   });
 } else {
@@ -138,6 +138,34 @@ t("T34 works after core v2", () => {
   const r = core.score(d, ans);
   assert(r.total > 0);
   assert(core.interpret(d, r).text, "no category text");
+});
+t("T34 shows the total band, then every leading category; none at zero", () => {
+  const d = load("T34");
+  const all = pick => core.interpret(d, core.score(d, Object.fromEntries(d.questions.map(q => [q.id, pick(q)])))).text;
+  assert.strictEqual(all(() => "never").split("\n\n").length, 1);
+  assert.strictEqual(all(() => "often").split("\n\n").length, 6);
+  const one = all(q => ["Q4", "Q9"].includes(q.id) ? "often" : "never").split("\n\n");
+  assert(one.length === 2 && one[1].startsWith("Икономична сърдечност"), one.join("|"));
+});
+t("T24 equal counts → амбаверт", () => {
+  const d = load("T24");
+  const r = core.score(d, Object.fromEntries(d.questions.map(q => [q.id, "no"])));
+  assert(core.interpret(d, r).text.includes("амбаверт"));
+});
+// Всеки възможен сбор трябва да има точно едно описание.
+t("bands cover every reachable total once", () => {
+  for (const f of files) {
+    const d = load(f.slice(0, -5)), it = d.interpretation;
+    if (it?.type !== "bands" || !Array.isArray(it.bands) || d.answer_mode !== "radio") continue;
+    let reach = new Set([0]);
+    for (const q of d.questions) {
+      let sums = new Set([0]);
+      const pts = core.optionsOf(d, q).map(o => core.questionPoints(d, q, o.id));
+      for (let i = 0; i < picksOf(q); i++) sums = new Set([...sums].flatMap(a => pts.map(p => a + p)));
+      reach = new Set([...reach].flatMap(a => [...sums].map(p => a + p)));
+    }
+    for (const n of reach) assert.strictEqual(it.bands.filter(b => n >= b.min && n <= b.max).length, 1, `${f}: ${n} т.`);
+  }
 });
 
 // ---- wizard paging ----

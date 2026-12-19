@@ -18,7 +18,7 @@ const axisName = label => label.replace(/^вие се отнасяте към\s+
 /** Голямото число според вида оценяване: код, брой „да“ или точки. */
 function Headline({ test, res }) {
   const type = test.scoring.type;
-  if (type === 'majority_code') return <p className="bigscore">{res.code ?? '—'}<small>твоят код</small></p>;
+  if (type === 'majority_code') return <p className="bigscore">{res.code ?? '—'}<small>вашият код</small></p>;
   if (type === 'count_yes_per_group') {
     return (
       <ul className="axes">

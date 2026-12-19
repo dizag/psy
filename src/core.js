@@ -127,6 +127,19 @@ function normBands(bands) {
 function findBand(bands, total) {
   return (bands || []).find(x => total >= x.min && total <= x.max) || null;
 }
+/** Водещите категории: при равен брой точки са няколко, при нула точки — нито една. */
+function leadingKeys(it, axisIds, axes) {
+  const points = k => axes[k] ?? 0;
+  const top = Math.max(0, ...axisIds.map(points));
+  const lead = axisIds.filter(k => points(k) === top);
+  // Тест 24: равният брой „да“ в двете групи е отделна категория (амбаверт).
+  if (it.unit === "count_yes_per_group" && lead.length > 1) return ["tie"];
+  return top > 0 ? lead : [];
+}
+function categoryText(categories, key) {
+  const c = Array.isArray(categories) ? categories.find(x => x.id === key) : (categories || {})[key];
+  return (c && (c.text || c)) || null;
+}
 export function interpret(test, res) {
   const it = test.interpretation;
   if (!it || it.type === "none_in_source") return { type: "none", text: null };
@@ -155,16 +168,11 @@ export function interpret(test, res) {
     return { type: "bands", text: text, band: b, age: usedAge };
   }
   if (it.type === "best_category") {
-    const ent = Object.entries(res.axes).sort((a, c) => c[1] - a[1]);
-    if (!ent.length) return { type: "best_category", text: null };
-    let key = ent[0][0];
-    // Тест 24 style: compare raw „ДА“ counts of the two groups; equal = ambivert.
-    if (it.unit === "count_yes_per_group" && ent.length >= 2 && ent[0][1] === ent[1][1]) {
-      key = "tie";
-    }
-    const cats = it.categories;
-    const t = (Array.isArray(cats) ? cats.find(c => c.id === key) : (cats || {})[key]) || null;
-    return { type: "best_category", text: t && (t.text || t), best: key };
+    const keys = leadingKeys(it, test.scoring.axes.map(a => a.id), res.axes);
+    const band = findBand(it.total_bands, res.total);
+    const texts = keys.map(k => categoryText(it.categories, k)).filter(Boolean);
+    const text = (band ? [band.text, ...texts] : texts).join("\n\n");
+    return { type: "best_category", text: text || null, best: keys[0] ?? null };
   }
   if (it.type === "profile_axes") {
     const lines = [];
