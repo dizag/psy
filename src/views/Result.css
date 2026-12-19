@@ -9,7 +9,7 @@
   & .bigscore small { display: block; margin-top: 6px; font-size: 1.0625rem; font-weight: 400; }
   & .axes { margin-top: 8px; font-size: 1.125rem; }
 
-  & .agepick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 600; }
+  & .agepick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; font-weight: 600; }
   & .agepick button {
     min-height: 44px;
     padding: 6px 16px;

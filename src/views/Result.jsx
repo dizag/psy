@@ -69,6 +69,7 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
         <Headline test={test} res={res} />
       </Stage>
       <Tray tone={host.backdrop}>
+        <TitleBalloon side={host.side}>Какво означава</TitleBalloon>
         {ages && (
           <div className="agepick" role="group" aria-label="Възраст">
             <span>Възраст</span>
@@ -77,7 +78,6 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
             ))}
           </div>
         )}
-        <TitleBalloon>Какво означава</TitleBalloon>
         <BalloonCloseup>
           <p className="meaning">{meaning.text || meaning.note || NO_KEY}</p>
         </BalloonCloseup>
