@@ -18,20 +18,48 @@
     padding: 24px calc(var(--right) + var(--gap) + 6px) 14px calc(var(--left) + var(--gap) + 6px);
   }
 
-  & .host { position: absolute; top: 0; height: 100%; }
-  & .host:first-child { right: calc(100% - var(--left) + 6px); aspect-ratio: var(--left-ratio); }
-  & .host:last-child { left: calc(100% - var(--right) + 6px); aspect-ratio: var(--right-ratio); transform: scaleX(-1); }
+  /* Местата в кадъра и извън него. Отместването през margin влиза в offsetLeft,
+   * затова балонът може да мери местата. Рисунките гледат надясно. */
+  & .cover-place {
+    --seen: calc(min(var(--ratio) * var(--h), var(--side)) - 6px);
+    --width: calc(var(--ratio) * (var(--h) - 8px));
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    aspect-ratio: var(--ratio);
+  }
+  & .cover-place[data-place='left'] { left: calc(var(--seen) - var(--width)); }
+  & .cover-place[data-place='right'] { left: calc(100% - var(--seen)); scale: -1 1; }
+  & .cover-place[data-place='before'] { left: calc(-12px - var(--width)); }
+  & .cover-place[data-place='after'] { left: calc(100% + 12px); scale: -1 1; }
+
+  /* Камерата се завърта: всички се плъзгат заедно, а който остава в кадър,
+   * се обръща по средата на пътя. */
+  & .cover-actor {
+    --turn: .65s;
+    transition:
+      left var(--turn) cubic-bezier(.6, 0, .25, 1),
+      scale calc(var(--turn) * .4) ease-in-out calc(var(--turn) * .3),
+      visibility 0s;
+  }
+  & .cover-actor:is([data-place='before'], [data-place='after']) {
+    visibility: hidden;
+    transition-delay: 0s, calc(var(--turn) * .3), var(--turn);
+  }
+  & .cover-actor .host, & .cover-actor img { display: block; width: 100%; height: 100%; }
+
+  & .cover-scene .panel {
+    background-position: calc(var(--step) * -270px) 0, 0 0;
+    transition: background-position .65s cubic-bezier(.6, 0, .25, 1);
+  }
+
   /* По средата на рамката, дори когато героите са с различна ширина. */
   & .cover-footer { position: relative; left: calc((var(--right) - var(--left)) / 2); }
-  & .balloon { animation: cover-balloon-in .28s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: 0 70%; }
+  & .balloon { animation: cover-balloon-in .28s cubic-bezier(.2, 1.4, .4, 1) .5s both; transform-origin: 0 70%; }
   &[data-speaker='right'] .balloon { transform-origin: 100% 70%; }
-  & .host img { display: block; width: 100%; height: 100%; animation: cover-host-in .32s cubic-bezier(.2, .8, .3, 1) both; }
 }
 
-/* Новият герой влиза от своя край; десният е огледален, затова посоката е обща. */
-@keyframes cover-host-in {
-  from { translate: -30% 0; }
-}
 @keyframes cover-balloon-in {
-  from { scale: .88; }
+  from { scale: .88; opacity: 0; }
 }

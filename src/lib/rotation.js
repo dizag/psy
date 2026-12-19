@@ -40,3 +40,6 @@ export function stretchAt(seed, index, { min, max }) {
   for (let end = 0; end <= index; stretch++) end += min + Math.floor(random() * (max - min + 1));
   return stretch;
 }
+
+/** Остатък, който е от 0 до size - 1 и за отрицателни числа. */
+export const wrap = (n, size) => ((n % size) + size) % size;

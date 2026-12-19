@@ -1,23 +1,22 @@
+/* Тиха навигация: само знаците, без кутия. Полето за натискане остава 44px. */
 .slide-nav {
   display: flex;
-  border: 3px solid #111;
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
 
   & button {
     display: grid;
     place-items: center;
-    width: 46px;
+    width: 44px;
     height: 44px;
     padding: 0;
     border: 0;
+    border-radius: 50%;
     background: none;
-    color: #111;
+    color: #06243d;
   }
-  & button + button { border-left: 2px solid #111; }
-  & button:hover { background: var(--yellow); }
-  & button:focus-visible { outline: 3px solid #111; outline-offset: -6px; border-radius: 12px; }
-  & svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  & [data-icon='play'] { fill: currentColor; stroke-width: 2; }
+  @media (hover: hover) {
+    & button:hover { background: rgb(255 255 255 / .35); }
+  }
+  & button:focus-visible { outline: 2px solid #06243d; outline-offset: -5px; }
+  & svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  & [data-icon='play'] { fill: currentColor; stroke-width: 1.5; }
 }

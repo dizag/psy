@@ -2,18 +2,19 @@ import { useEffect, useState } from 'react';
 
 const stillByDefault = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Върти count кадъра в кръг. held спира временно (напр. докато се чете),
- *  а playing е изборът на човека. Ръчната смяна започва времето отначало. */
-export function useSlides(count, { every, held }) {
-  const [index, setIndex] = useState(0);
+/** Брояч за въртящ се банер: step расте напред и намалява назад, без край.
+ *  held спира временно (напр. докато се чете), а playing е изборът на човека.
+ *  Ръчната смяна започва времето отначало. */
+export function useSlides({ every, held }) {
+  const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(() => !stillByDefault());
-  const go = by => setIndex(i => (i + by + count) % count);
+  const go = by => setStep(s => s + by);
 
   useEffect(() => {
-    if (!playing || held || count < 2) return undefined;
-    const timer = setTimeout(() => setIndex(i => (i + 1) % count), every);
+    if (!playing || held) return undefined;
+    const timer = setTimeout(() => setStep(s => s + 1), every);
     return () => clearTimeout(timer);
-  }, [playing, held, count, every, index]);
+  }, [playing, held, every, step]);
 
-  return { index, playing, next: () => go(1), back: () => go(-1), toggle: () => setPlaying(p => !p) };
+  return { step, playing, next: () => go(1), back: () => go(-1), toggle: () => setPlaying(p => !p) };
 }
