@@ -1,0 +1,26 @@
+.balloon {
+  position: relative;
+  color: #111;
+  font-family: var(--font-balloon);
+
+  & .balloon-shape {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  & path {
+    fill: #fff;
+    stroke: #111;
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  & .balloon-text {
+    position: relative;
+    padding: 22px 26px;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 560px) {
+    & .balloon-text { padding: 14px 12px; }
+  }
+}

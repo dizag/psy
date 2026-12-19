@@ -1,0 +1,66 @@
+.wizard {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 12px 16px 40px;
+
+  & .quiz-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+  }
+  & .quiz-title { text-align: center; font-weight: 650; line-height: 1.25; }
+  & .quiz-progress { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  & progress {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    height: 10px;
+    border: 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--hairline);
+  }
+  & progress::-webkit-progress-bar { background: var(--hairline); }
+  & progress::-webkit-progress-value { background: var(--red); transition: width .3s; }
+  & progress::-moz-progress-bar { background: var(--red); }
+
+  & .qnum { color: var(--muted); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  & .qtext { font: 700 clamp(1.1875rem, 2.3vw, 1.625rem)/1.28 var(--font-balloon); text-wrap: pretty; }
+  & .qtext[data-long='true'] { font-size: clamp(1.0625rem, 1.8vw, 1.25rem); }
+  & .qhint { margin-top: 6px; }
+
+  & .checklist { display: grid; gap: 10px; margin-top: 8px; }
+  & .checklist label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 2px solid var(--hairline);
+    border-radius: 14px;
+    background: var(--surface);
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  & .checklist label:has(:checked) { border-color: #111; background: var(--yellow); color: #111; }
+  & .checklist label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+  & .checklist input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #111; outline: none; }
+  & .quiz-next { display: grid; justify-content: center; margin-top: 20px; }
+
+  & .quiz-help { margin-top: 22px; max-width: 70ch; color: var(--muted); }
+  & .quiz-help summary { width: fit-content; padding: 10px 0; font-weight: 600; }
+  & .quiz-help p { white-space: pre-wrap; }
+
+  @media (min-width: 820px) {
+    & .checklist { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    & .quiz-title { grid-row: 2; grid-column: 1 / -1; }
+    & .quiz-head > :nth-child(3) { grid-column: 3; }
+    & .quiz-head { gap: 8px; }
+    & .qtext { font-size: 1.125rem; }
+    & .qtext[data-long='true'] { font-size: 1rem; }
+  }
+}

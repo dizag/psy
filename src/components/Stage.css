@@ -1,0 +1,45 @@
+/* Един ред: водещ | балон. Героят е висок колкото рамката (горният ръб на
+ * рисунката съвпада с нейния); на тясно тилът излиза извън кадъра вляво. */
+.stage {
+  container-type: inline-size;
+
+  & .stage-scene {
+    --h: clamp(210px, 31dvh, 260px);
+    --fit: calc(var(--h) - 8px); /* без двете линии на рамката */
+    --col: min(var(--ratio) * var(--fit), 35cqi);
+    --gap: 26px;
+    position: relative;
+    display: grid;
+    align-items: end; /* балонът стои най-близо до отговорите под сцената */
+    min-height: var(--h);
+    padding: 22px 18px 20px calc(var(--col) + var(--gap));
+  }
+  & .host {
+    position: absolute;
+    top: 0;
+    right: calc(100% - var(--col));
+    height: 100%;
+    aspect-ratio: var(--ratio);
+  }
+  & .host img { display: block; width: 100%; height: 100%; }
+
+  & .balloon {
+    justify-self: start;
+    max-width: 560px;
+    animation: balloon-in .28s cubic-bezier(.2, 1.4, .4, 1) both;
+  }
+
+  @container (min-width: 620px) {
+    & .stage-scene {
+      --h: clamp(260px, 38dvh, 360px);
+      --col: calc(var(--ratio) * var(--fit));
+      --gap: 72px;
+      padding-block: 34px;
+      padding-right: 40px;
+    }
+  }
+}
+
+@keyframes balloon-in {
+  from { scale: .88; }
+}

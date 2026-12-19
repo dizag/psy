@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Работни опити с картинките (само локално, приложението не ги ползва)
+/build_visuals*/
+/test_v2/
+/*.py
+/bbox_v3.json
+/build_qc.json
+/faces_raw.json
+/source_match.json
+/visuals_qc.json
+/windows_v3b.json
+.claude/
+.env*
+__pycache__/
+
+# В хранилището е само кодът: без картинки, без текстове от книгата, без работни бележки
+/public/visuals/
+/public/tests/
+/STATUS.md

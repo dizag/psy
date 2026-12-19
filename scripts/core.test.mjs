@@ -1,0 +1,166 @@
+// core.test.mjs — unit tests over the REAL test JSONs (run: node scripts/core.test.mjs)
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert";
+import { fileURLToPath } from "node:url";
+import * as core from "../src/core.js";
+import { choicesOf, lineOf, picksOf } from "../src/lib/choices.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIR = path.join(__dirname, "..", "public", "tests");
+const load = id => JSON.parse(fs.readFileSync(path.join(DIR, id + ".json"), "utf8"));
+
+let fails = 0;
+const t = (name, fn) => {
+  try { fn(); console.log("  ok  " + name); }
+  catch (e) { fails++; console.log("FAIL  " + name + "\n      " + e.message); }
+};
+
+// ---- smoke: every test scores without crashing ----
+const files = fs.readdirSync(DIR).filter(f => /^T\d+\.json$/.test(f));
+t(`smoke: ${files.length} tests score cleanly`, () => {
+  for (const f of files) {
+    const d = load(f.slice(0, -5));
+    if (d.scoring && d.scoring.type === "none_in_source") { console.log(`  --  ${f}: no scoring in source (viewer-only)`); continue; }
+    const ans = {};
+    for (const q of d.questions) {
+      const opts = core.optionsOf(d, q);
+      assert(opts.length > 0, `${f} ${q.id}: empty scale`);
+      ans[q.id] = opts[0].id;
+    }
+    const r = core.score(d, ans);
+    assert(Number.isFinite(r.total), `${f}: total NaN`);
+    const i = core.interpret(d, Object.assign({ age: "17-21" }, r));
+    if (d.interpretation && d.interpretation.type !== "none_in_source") {
+      assert(i.text, `${f}: interpretation returned no text for total=${r.total}`);
+    }
+  }
+});
+
+// ---- T29: majority code ----
+t("T29 all-yes → code 1111 → „енергичен…“", () => {
+  const d = load("T29");
+  const ans = {}; for (const q of d.questions) ans[q.id] = "yes";
+  const r = core.score(d, ans);
+  assert.strictEqual(r.code, "1111");
+  assert((core.interpret(d, r).text || "").includes("енергичен"));
+});
+t("T29 all-no → 0000 → „муден…“", () => {
+  const d = load("T29");
+  const ans = {}; for (const q of d.questions) ans[q.id] = "no";
+  const r = core.score(d, ans);
+  assert.strictEqual(r.code, "0000");
+  assert((core.interpret(d, r).text || "").includes("муден"));
+});
+t("T29 mixed answers → 1001 → „мързелив…“", () => {
+  const d = load("T29");
+  // groups of 3 (Q1-3, Q4-6, Q7-9, Q10-12); majority ≥2 „yes“ ⇒ digit 1
+  const pick = { Q1: "yes", Q2: "yes", Q3: "no", Q4: "yes", Q5: "no", Q6: "no",
+                 Q7: "yes", Q8: "no", Q9: "no", Q10: "yes", Q11: "yes", Q12: "yes" };
+  const r = core.score(d, pick);
+  assert.strictEqual(r.code, "1001");
+  assert((core.interpret(d, r).text || "").includes("мързелив"));
+});
+t("T29 unfinished group → no code, note present", () => {
+  const d = load("T29");
+  const ans = {}; for (const q of d.questions.slice(0, 11)) ans[q.id] = "yes";
+  const r = core.score(d, ans);
+  assert.strictEqual(r.code, null);
+  assert(core.interpret(d, r).note, "expected a note");
+});
+
+// ---- T19: age-banded interpretation ----
+t("T19 uses age_bands when age given, global bands otherwise", () => {
+  const d = load("T19");
+  const base = { total: 31, axes: {}, code: null };
+  const withAge = core.interpret(d, Object.assign({ age: "17-21" }, base));
+  const noAge = core.interpret(d, base);
+  assert(withAge.text.includes("Чрез постиженията си вие искате"), "wrong age band: " + withAge.text);
+  assert(noAge.text.includes("Нормално изразено"), "fallback band wrong: " + noAge.text);
+  assert.notStrictEqual(withAge.text, noAge.text);
+});
+
+// ---- T28: per-question mixed keys (ДА в блок А, НЕ в блок Б) ----
+t("T28 all-ДА → 8 т. (само блок А брои), лента 7–9", () => {
+  const d = load("T28");
+  const ans = {}; for (const q of d.questions) ans[q.id] = "yes";
+  const r = core.score(d, ans);
+  assert.strictEqual(r.total, 8, "total=" + r.total);
+  assert(core.interpret(d, r).text.includes("успешно се борите"));
+});
+t("T28 да в А + не в Б → 16 т. → най-срамежливата лента", () => {
+  const d = load("T28");
+  const ans = {};
+  for (const q of d.questions) ans[q.id] = q.section === "A" ? "yes" : "no";
+  const r = core.score(d, ans);
+  assert.strictEqual(r.total, 16);
+  assert(core.interpret(d, r).text.includes("ужасно срамежливи"));
+});
+
+// ---- T30: 0/2 keys, unreachable odd totals ----
+t("T30 best answers → 18 т. (макс.), лента 14–18", () => {
+  const d = load("T30");
+  const ans = {};
+  for (const q of d.questions) {
+    const best = Object.entries(q.key).sort((a, b) => b[1] - a[1])[0][0];
+    ans[q.id] = best;
+  }
+  const r = core.score(d, ans);
+  assert.strictEqual(r.total, 18);
+  assert(core.interpret(d, r).text.includes("гъвкавост"));
+});
+
+// ---- T32: profile axes with the 21-point norm ----
+if (fs.existsSync(path.join(DIR, "T32.json"))) {
+  t("T32 axes sum 7×3=21 → нормално; долу → предупреждение", () => {
+    const d = load("T32");
+    const hi = {}, lo = {};
+    for (const q of d.questions) { hi[q.id] = "p3"; lo[q.id] = "p0"; }
+    const rh = core.score(d, hi), rl = core.score(d, lo);
+    assert(Object.keys(rh.axes).length >= 2, "axes: " + JSON.stringify(Object.keys(rh.axes)));
+    for (const [k, v] of Object.entries(rh.axes)) assert.strictEqual(v, 21, `axis ${k}=${v}, expected 21`);
+    const ih = core.interpret(d, rh), il = core.interpret(d, rl);
+    assert(ih.text, "no text at 21");
+    assert(/по-внимателен|по-активно/.test(il.text), "low axes must warn: " + il.text.slice(0, 90));
+  });
+} else {
+  console.log("  --  T32 skipped (json not built yet)");
+}
+
+// ---- T34 regression (gold standard: profile_multi + best_category) ----
+t("T34 works after core v2", () => {
+  const d = load("T34");
+  const ans = {}; for (const q of d.questions) ans[q.id] = "often";
+  const r = core.score(d, ans);
+  assert(r.total > 0);
+  assert(core.interpret(d, r).text, "no category text");
+});
+
+// ---- wizard paging ----
+t("pages(): checkbox tests chunk by section", () => {
+  const d = load("T17");
+  const pg = core.pages(d);
+  assert.strictEqual(pg.reduce((s, p) => s + p.qs.length, 0), d.questions.length);
+  assert(pg.length < d.questions.length, "checkbox test should chunk");
+});
+
+// ---- choices: the real answer text is shown, never a bare letter ----
+t("choicesOf(): no bare letters in any playable test", () => {
+  for (const f of files) {
+    const d = load(f.slice(0, -5));
+    if (d.answer_mode !== "radio") continue;
+    for (const q of d.questions) for (const c of choicesOf(d, q))
+      assert(!/^[а-е]\)?$/i.test(c.label), `${f} ${q.id}: "${c.label}"`);
+  }
+});
+t("T20 options are split from the question; T36 wants 3 and 2 answers", () => {
+  const q = load("T20").questions[0];
+  assert.strictEqual(lineOf(q), "Вие се отбивате в някакво учреждение:");
+  assert.strictEqual(choicesOf(load("T20"), q).length, 3);
+  const d = load("T36");
+  assert.deepStrictEqual(d.questions.map(picksOf).filter(n => n > 1), [3, 2]);
+  assert.strictEqual(core.score(d, { Q4: ["c", "d", "f"] }).total, 3);
+});
+
+console.log(fails ? `\n${fails} FAILURES` : "\nall green");
+process.exit(fails ? 1 : 0);
