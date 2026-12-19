@@ -178,20 +178,22 @@ t("rotation: stable per test, no repeats in a row, even shares", () => {
   assert(orders.size > 55);
 });
 
-t("casting: the cover camera turns by one person, man facing woman", () => {
+t("casting: each cover step replaces one character, man facing woman", () => {
   const seen = (seed, step) => {
     const { actors } = coverFor(seed, step);
-    const at = place => actors.find(a => a.place === place).character;
-    return { left: at("left"), right: at("right"), order: actors.map(a => a.character) };
+    const on = actors.filter(a => a.onStage);
+    assert.deepEqual(on.map(a => a.side), ["left", "right"]);
+    return on.map(a => a.character);
   };
   for (let seed = 0; seed < 100; seed++) {
+    const pairs = new Set();
     for (let step = -25; step < 25; step++) {
-      const now = seen(seed, step), next = seen(seed, step + 1);
-      assert.notEqual(COVER_MEN.includes(now.left), COVER_MEN.includes(now.right));
-      assert.equal(next.left, now.right);
-      assert.notEqual(next.right, now.left);
-      assert.deepEqual(next.order, now.order);
+      const [a, b] = seen(seed, step), [c, d] = seen(seed, step + 1);
+      assert.notEqual(COVER_MEN.includes(a), COVER_MEN.includes(b));
+      assert.notEqual(a === c, b === d);
+      pairs.add(a.alt + b.alt);
     }
+    assert.equal(pairs.size, 4);
   }
 });
 

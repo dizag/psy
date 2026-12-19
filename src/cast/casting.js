@@ -22,19 +22,22 @@ export const hostFor = (testNumber, index) => {
   };
 };
 
-const PLACES = ['left', 'right', 'after', 'before'];
+/** Кой стои на едно от двете места: сменя се на всяка втора стъпка. */
+const turnAt = (step, offset) => wrap(Math.floor((step + offset) / 2), 2);
 
-/** Заглавната картинка: героите са в кръг, мъж до жена, а камерата е в средата.
- *  Всяка стъпка я завърта с един човек – десният минава отляво и срещу него идва
- *  нов; назад е обратното. Кръгът е различен за всяко зърно, редът в actors е
- *  постоянен. */
+/** Заглавната картинка: мъжете са от едната страна, жените от другата. Всяка
+ *  стъпка сменя само единия, ту отляво, ту отдясно; другият остава на място.
+ *  onStage казва кой е в кадър. Страните и първата двойка зависят от зърното. */
 export const coverFor = (seed, step) => {
-  const [m1, m2] = [0, 1].map(i => rotationAt(COVER_MEN, seed, i));
-  const [w1, w2] = [0, 1].map(i => rotationAt(COVER_WOMEN, TURN_SEED + seed, i));
-  const circle = [m1, w1, m2, w2];
-  const start = seed % 2; // започва с мъж или с жена отляво
+  const menLeft = rotationAt(SIDES, TURN_SEED + seed, 0) === 'left';
+  const shift = wrap(seed, 4); // откъде започва четворката двойки
+  const row = (characters, side, offset) => characters.map((character, i) => (
+    { character, side, onStage: i === turnAt(step + shift, offset) }));
   return {
-    actors: circle.map((character, i) => ({ character, place: PLACES[wrap(i - start - step, circle.length)] })),
+    actors: [
+      ...row(menLeft ? COVER_MEN : COVER_WOMEN, 'left', 0),
+      ...row(menLeft ? COVER_WOMEN : COVER_MEN, 'right', 1),
+    ],
     speaker: rotationAt(SIDES, SIDE_SEED + seed, wrap(step, SPEAKER_CYCLE)),
   };
 };
