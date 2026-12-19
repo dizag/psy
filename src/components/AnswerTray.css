@@ -1,0 +1,25 @@
+/* --a и --b са двата приглушени цвята на мотива. */
+.answer-tray {
+  margin-top: 10px;
+  padding: 14px;
+  border: 4px solid #111;
+  border-radius: 18px;
+
+  &[data-tone='rings'] {
+    --a: light-dark(#c3e1f6, #14395c);
+    --b: light-dark(#d8ecfa, #194469);
+    background: repeating-radial-gradient(circle at 50% 0, var(--a) 0 34px, var(--b) 34px 62px);
+  }
+  &[data-tone='halftone'] {
+    --a: light-dark(#f9d3cc, #57201f);
+    --b: light-dark(#fbe3bd, #6d3325);
+    background: radial-gradient(circle, var(--b) 34%, transparent 38%) 0 0 / 16px 16px, var(--a);
+  }
+  &[data-tone='rays'] {
+    --a: light-dark(#fff0b8, #4a3b12);
+    --b: light-dark(#ffe596, #57461a);
+    background: repeating-conic-gradient(from 4deg at 50% 0, var(--a) 0 9deg, var(--b) 9deg 18deg);
+  }
+
+  @media (max-width: 560px) { padding: 10px; }
+}

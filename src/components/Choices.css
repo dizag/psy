@@ -1,7 +1,6 @@
 .opts {
   display: grid;
   gap: 10px;
-  margin-top: 8px;
 
   & .opt {
     display: flex;

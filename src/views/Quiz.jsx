@@ -4,6 +4,7 @@ import { hostFor, expressionFor, balloonShapeFor } from '../cast/casting.js';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
 import { choicesOf, lineOf, picksOf } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
+import { AnswerTray } from '../components/AnswerTray.jsx';
 import { Button } from '../components/Button.jsx';
 import { Choices } from '../components/Choices.jsx';
 import { Stage } from '../components/Stage.jsx';
@@ -29,6 +30,7 @@ export function Quiz({ test, run, onExit }) {
   const isCheck = page.kind === 'checkgroup';
   const question = page.qs[0];
   const line = isCheck ? page.title : lineOf(question);
+  const host = hostFor(test.number, index);
   const heading = useRef(null);
 
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [index]);
@@ -51,21 +53,23 @@ export function Quiz({ test, run, onExit }) {
         </div>
       </header>
 
-      <Stage host={hostFor(test.number, index)} beat={index}
+      <Stage host={host} beat={index}
         expression={expressionFor(line)} shape={balloonShapeFor(line)}>
         <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{hyphenateLong(line)}</h1>
         {isCheck && <p className="qhint">{CHECK_HINT}</p>}
       </Stage>
 
-      {isCheck ? (
-        <>
-          <Checklist questions={page.qs} answers={answers} onToggle={run.toggle} />
-          <div className="quiz-next"><Button primary onClick={run.next}>Готово</Button></div>
-        </>
-      ) : (
-        <Choices key={question.id} choices={choicesOf(test, question)} picks={picksOf(question)}
-          value={answers[question.id]} onAnswer={value => run.answer(question.id, value)} />
-      )}
+      <AnswerTray tone={host.backdrop}>
+        {isCheck ? (
+          <>
+            <Checklist questions={page.qs} answers={answers} onToggle={run.toggle} />
+            <div className="quiz-next"><Button primary onClick={run.next}>Готово</Button></div>
+          </>
+        ) : (
+          <Choices key={question.id} choices={choicesOf(test, question)} picks={picksOf(question)}
+            value={answers[question.id]} onAnswer={value => run.answer(question.id, value)} />
+        )}
+      </AnswerTray>
 
       {test.instructions && (
         <details className="quiz-help"><summary>Указания към теста</summary><p>{test.instructions}</p></details>
