@@ -82,6 +82,25 @@ def cutout(img, seeds, stray=(), ink=62):
     return np.dstack([img, alpha])
 
 
+def humph_man():
+    """Фонът е син (G > R), сакото е лилаво (G < R): делят се по цвят, не по контур.
+
+    Надписите HMH!/HMP!! падат с фона, а кадърът свършва над пастела.
+    """
+    img = load("1PDi9UaRQu-l2NV-zrA8sQ.webp")[100:662, 750:1208]
+    b, g, r = cv2.split(cv2.GaussianBlur(img, (3, 3), 0).astype(int))
+    fg = ((g - r < 14) | (b < 40)).astype(np.uint8)
+    fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    _, lab, st, _ = cv2.connectedComponentsWithStats(fg, connectivity=4)
+    fg = (lab == 1 + st[1:, cv2.CC_STAT_AREA].argmax()).astype(np.uint8)
+    _, lab, st, _ = cv2.connectedComponentsWithStats(1 - fg, connectivity=4)  # дупки вътре в героя
+    for k in range(1, len(st)):
+        if st[k, cv2.CC_STAT_AREA] < 400:
+            fg[lab == k] = 1
+    alpha = cv2.GaussianBlur(fg * 255, (0, 0), .8, borderType=cv2.BORDER_REPLICATE)
+    return np.dstack([img, alpha])
+
+
 def cast():
     """(име, картина, точки от фона, остатъци, огледално ли е)"""
     yield "surprised_man", load(HAPPENED_MAN)[0:1536, 60:1400], \
@@ -100,8 +119,8 @@ def cast():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, img, seeds, stray, flip in cast():
-        rgba = cutout(img, seeds, stray)
+    ready = [(name, cutout(img, seeds, stray), flip) for name, img, seeds, stray, flip in cast()]
+    for name, rgba, flip in [*ready, ("humph_man", humph_man(), True)]:
         if not name.endswith("_woman") or flip:  # двете блондинки пазят общия си кадър
             xs = np.where(rgba[..., 3].max(0) > 8)[0]
             rgba = rgba[:, xs[0]:xs[-1] + 1]

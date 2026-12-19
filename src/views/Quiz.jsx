@@ -50,7 +50,7 @@ export function Quiz({ test, run, onExit }) {
         </div>
       </header>
 
-      <Stage host={hostFor(test.number)} beat={index}
+      <Stage host={hostFor(test.number, index)} beat={index}
         expression={expressionFor(line)} shape={balloonShapeFor(line)}>
         <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{line}</h1>
         {isCheck && <p className="qhint">{CHECK_HINT}</p>}

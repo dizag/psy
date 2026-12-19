@@ -4,7 +4,7 @@ import { frameSrc } from '../cast/cast.js';
 export function Host({ ref, character, expression }) {
   return (
     <div ref={ref} className="host">
-      <img src={frameSrc(character, expression)} alt={character.alt}
+      <img key={character.alt} src={frameSrc(character, expression)} alt={character.alt}
         width={character.width} height={character.height} />
     </div>
   );

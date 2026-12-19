@@ -15,4 +15,7 @@
       radial-gradient(circle, #f6b52b 34%, transparent 38%) 0 0 / 16px 16px,
       #d8291d;
   }
+  &[data-backdrop='rays'] {
+    background: repeating-conic-gradient(from 4deg at 30% 62%, #ffd23f 0 9deg, #ffbd1f 9deg 18deg);
+  }
 }

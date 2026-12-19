@@ -48,7 +48,7 @@ function Review({ test, answers, points }) {
   );
 }
 
-export function Result({ test, answers, onExit, onRestart }) {
+export function Result({ test, beat, answers, onExit, onRestart }) {
   const ages = test.interpretation?.age_selector;
   const [age, setAge] = useState(ages?.[0].id ?? null);
   const res = score(test, answers);
@@ -59,7 +59,7 @@ export function Result({ test, answers, onExit, onRestart }) {
         <Button onClick={onExit}>Всички тестове</Button>
         <Button onClick={onRestart}>Отначало</Button>
       </header>
-      <Stage host={hostFor(test.number)} shape="shout">
+      <Stage host={hostFor(test.number, beat)} shape="shout">
         <h1>{test.title}</h1>
         <Headline test={test} res={res} />
       </Stage>

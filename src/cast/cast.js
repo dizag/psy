@@ -22,14 +22,26 @@ const blondMan = {
   frames: { calm: 'surprised_man' },
 };
 
-/** Заглавната картинка: мъж и жена. Мъжът не води тестове. */
+const humphMan = {
+  alt: 'Усмихнат мъж, подпрял глава на ръцете си',
+  width: 889, height: 1100,
+  mouth: { x: 0.87, y: 0.665 },
+  frames: { calm: 'humph_man' },
+};
+
+/** Заглавната картинка: мъж и жена. Русият мъж не води тестове. */
 export const COVER = { left: blondMan, right: bandanaWoman, backdrop: 'rings' };
 
-/** Водещите на тестовете и фонът зад всяка от тях. */
+/** Водещите на тестовете; всеки винаги е на своя фон. */
 export const HOSTS = [
   { character: blondeWoman, backdrop: 'rings' },
   { character: bandanaWoman, backdrop: 'halftone' },
+  { character: humphMan, backdrop: 'rays' },
 ];
 
 export const frameSrc = (character, expression) =>
   `visuals/${character.frames[expression] ?? character.frames.calm}.webp`;
+
+/** Всички кадри на водещите, за предварително зареждане. */
+export const HOST_FRAMES = HOSTS.flatMap(({ character }) =>
+  Object.keys(character.frames).map(name => frameSrc(character, name)));

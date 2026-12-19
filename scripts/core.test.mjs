@@ -4,6 +4,7 @@ import path from "node:path";
 import assert from "node:assert";
 import { fileURLToPath } from "node:url";
 import * as core from "../src/core.js";
+import { rotationAt } from "../src/lib/rotation.js";
 import { choicesOf, lineOf, picksOf } from "../src/lib/choices.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -160,6 +161,18 @@ t("T20 options are split from the question; T36 wants 3 and 2 answers", () => {
   const d = load("T36");
   assert.deepStrictEqual(d.questions.map(picksOf).filter(n => n > 1), [3, 2]);
   assert.strictEqual(core.score(d, { Q4: ["c", "d", "f"] }).total, 3);
+});
+
+t("rotation: stable per test, no repeats in a row, even shares", () => {
+  const hosts = ["a", "b", "c"], orders = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const run = Array.from({ length: 30 }, (_, i) => rotationAt(hosts, seed, i));
+    assert.deepStrictEqual(run, Array.from({ length: 30 }, (_, i) => rotationAt(hosts, seed, i)));
+    run.forEach((h, i) => assert.notStrictEqual(h, run[i + 1]));
+    hosts.forEach(h => assert.strictEqual(run.filter(x => x === h).length, 10));
+    orders.add(run.join(""));
+  }
+  assert(orders.size > 55);
 });
 
 console.log(fails ? `\n${fails} FAILURES` : "\nall green");
