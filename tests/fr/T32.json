@@ -32,6 +32,5 @@
  "interpretation.axes.coordination.0.text": "dans la norme (21 points et plus).",
  "interpretation.axes.coordination.1.text": "au-dessous de la norme de 21 points. Une mauvaise harmonie dans la communication indique que l’échange lui-même s’est déroulé dans des conditions défavorables : vous étiez pressé, il n’y avait pas de sujet de discussion, etc.",
  "interpretation.axes.conflict.0.text": "dans la norme (21 points et plus).",
- "interpretation.axes.conflict.1.text": "au-dessous de la norme de 21 points. Il faut chercher plus activement des moyens de vous comprendre mutuellement.",
- "data_gaps.0": "Le livre dit seulement « échelle de 4 points », sans chiffres. Ici, l’échelle va de 1 à 4 : avec une échelle de 0 à 3, la norme de 21 points serait aussi le résultat le plus élevé possible."
+ "interpretation.axes.conflict.1.text": "au-dessous de la norme de 21 points. Il faut chercher plus activement des moyens de vous comprendre mutuellement."
 }

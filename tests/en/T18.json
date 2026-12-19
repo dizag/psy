@@ -39,6 +39,5 @@
  "interpretation.bands.1.text": "The book has no separate description for 21–24 points. Your result lies between “moderately irritable” (10 to 20 points) and “very unbalanced and excitable” (25 to 30 points).",
  "interpretation.bands.2.text": "From 10 to 20 points: moderately irritable.",
  "interpretation.bands.3.text": "From 5 to 10 points: calm and balanced.",
- "interpretation.bands.4.text": "Fewer than 5 points: thick-skinned, emotionally limited.",
- "data_gaps.0": "The book has no description for 21–24 points, and 10 points fall into two levels. Here 10 counts towards the calmer one."
+ "interpretation.bands.4.text": "Fewer than 5 points: thick-skinned, emotionally limited."
 }

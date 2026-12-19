@@ -39,6 +39,5 @@
  "interpretation.bands.1.text": "Le livre ne donne pas de description pour 21–24 points. Votre résultat se situe entre « irritabilité moyenne » (10 à 20 points) et « très instable et excitable » (25 à 30 points).",
  "interpretation.bands.2.text": "De 10 à 20 points : irritabilité moyenne.",
  "interpretation.bands.3.text": "De 5 à 10 points : calme et équilibré.",
- "interpretation.bands.4.text": "Moins de 5 points : peu sensible, émotionnellement limité.",
- "data_gaps.0": "Le livre ne donne pas de description pour 21–24 points, et 10 points appartiennent à deux niveaux. Ici, 10 compte pour le plus calme."
+ "interpretation.bands.4.text": "Moins de 5 points : peu sensible, émotionnellement limité."
 }

@@ -68,6 +68,5 @@
  "interpretation.bands.0.text": "201 points et plus : niveau de tension élevé.",
  "interpretation.bands.1.text": "151–200 points : niveau de tension moyen.",
  "interpretation.bands.2.text": "0–150 points : niveau de tension faible.",
- "checklist_prompt": "Cochez les événements survenus dans votre vie au cours des 6 derniers mois.",
- "data_gaps.0": "Le livre décrit des résultats allant jusqu’à 299 points. Ici, tout ce qui dépasse 200 points compte comme un niveau élevé."
+ "checklist_prompt": "Cochez les événements survenus dans votre vie au cours des 6 derniers mois."
 }

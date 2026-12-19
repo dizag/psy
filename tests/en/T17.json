@@ -68,6 +68,5 @@
  "interpretation.bands.0.text": "201 points or more: high stress level.",
  "interpretation.bands.1.text": "151–200 points: medium stress level.",
  "interpretation.bands.2.text": "0–150 points: low stress level.",
- "checklist_prompt": "Mark the events that have happened in your life in the past 6 months.",
- "data_gaps.0": "The book describes results up to 299 points. Here everything above 200 points counts as a high level."
+ "checklist_prompt": "Mark the events that have happened in your life in the past 6 months."
 }

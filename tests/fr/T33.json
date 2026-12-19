@@ -299,7 +299,5 @@
  "interpretation.axes.VIII.3.text": "Vos connaissances considèrent plutôt avec compassion et indulgence votre mollesse, votre sens excessif des responsabilités et votre tendance marquée à vous oublier pour les autres.",
  "interpretation.unreliable.text": "Pour tous les octants, les résultats sont inférieurs à 4 ; les données doivent donc être considérées comme peu fiables : soit les personnes interrogées n’ont pas voulu être franches, soit elles ne vous connaissent pas assez bien.",
  "interpretation.note": "Vivre et parler avec quelqu’un pendant des dizaines d’années ne garantit pas encore qu’on le connaisse. Pour cela, il faut l’observer et s’intéresser à lui. Il en va de même pour nous. De plus, l’autre nous paraît toujours plus clair et plus défini ; nous portons sur lui des jugements plus nets et plus catégoriques que sur notre propre personnalité.",
- "data_gaps.0": "Le livre dit seulement que la liste se divise en huit parties égales (octants), sans les numéros des affirmations. La répartition utilisée ici est la répartition standard de ce questionnaire (le test de Leary) : quatre affirmations consécutives dans chaque groupe de 32.",
- "data_gaps.1": "Dans le livre, on compte combien de vos quatre connaissances ont entouré l’affirmation. Ici, vous répondez vous-même ; le résultat est donc l’idée que vous avez de vous.",
  "checklist_prompt": "Cochez chaque affirmation qui s’applique à vous."
 }

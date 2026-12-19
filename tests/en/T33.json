@@ -299,7 +299,5 @@
  "interpretation.axes.VIII.3.text": "The people you know regard with sympathy and indulgence, rather than approval, your softness, your excessive responsibility and your marked tendency to forget yourself for the sake of others.",
  "interpretation.unreliable.text": "The scores for all octants are below 4, so the data must be considered unreliable: the people answering either did not want to be frank or don’t know you well enough.",
  "interpretation.note": "Living and dealing with someone for decades is still no guarantee that you know them. For that you have to observe them and take an interest in them. The same is true of ourselves. Besides, another person always seems clearer and more definite to us; we tend to make more unambiguous and categorical judgements about them than about our own personality.",
- "data_gaps.0": "The book says only that the list is divided into eight equal parts (octants), without the numbers of the statements. The distribution used here is the standard one for this questionnaire (the Leary test): four consecutive statements from each group of 32.",
- "data_gaps.1": "The book counts how many of your four acquaintances have circled a statement. Here you fill it in yourself, so the result is your own idea of yourself.",
  "checklist_prompt": "Mark every statement that applies to you."
 }
