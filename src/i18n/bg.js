@@ -1,12 +1,15 @@
 /** Текстовете на интерфейса на български. {име} се замества със стойност.
- *  Текстовете на самите тестове са в public/tests. */
+ *  Текстовете на самите тестове са в public/tests, а преводите им в public/tests/<език>. */
 export default {
+  'app.title': 'Пси-Тест',
   'app.loading': 'Зареждане…',
   'app.error': 'Не успях да заредя {file}. Презаредете страницата.',
 
   'nav.all': 'Всички тестове',
   'nav.back': 'Назад',
   'nav.restart': 'Отначало',
+
+  'language.pick': 'Език',
 
   'theme.dark': 'Тъмна тема',
   'theme.light': 'Светла тема',
@@ -15,6 +18,7 @@ export default {
   'catalog.search': 'Търсене по номер или име',
   'catalog.placeholder': 'Номер или име',
   'catalog.count': '{count} въпроса',
+  'catalog.count_one': '1 въпрос',
   'catalog.missing': 'Липсва в книгата',
   'catalog.partial': 'Непълен, не се попълва',
   'catalog.empty': 'Няма тест с „{query}“. Опитайте с друга дума.',
@@ -32,6 +36,7 @@ export default {
   'quiz.check_hint': 'Отбележете всичко, което се отнася за вас.',
   'quiz.done': 'Готово',
   'quiz.help': 'Указания към теста',
+  'quiz.ranked': 'Подредени {count} от {total}',
   'quiz.picked': 'Избрани {count} от {total}',
 
   'result.code': 'вашият код',

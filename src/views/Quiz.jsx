@@ -1,29 +1,40 @@
 import { useEffect, useRef } from 'react';
 import { answeredCount } from '../core.js';
-import { hostFor, expressionFor, balloonShapeFor } from '../cast/casting.js';
+import { hostFor, balloonShapeFor } from '../cast/casting.js';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
 import { useText } from '../i18n/useText.js';
-import { choicesOf, lineOf, picksOf } from '../lib/choices.js';
+import { choicesOf, picksOf } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
 import { Button } from '../components/Button.jsx';
+import { Checklist } from '../components/Checklist.jsx';
 import { Choices } from '../components/Choices.jsx';
 import { IconButton } from '../components/IconButton.jsx';
 import { ARROW_LEFT, LIST } from '../components/icons.jsx';
+import { Ranking } from '../components/Ranking.jsx';
 import { Stage } from '../components/Stage.jsx';
 import { Tray } from '../components/Tray.jsx';
 import './Quiz.css';
 
-function Checklist({ questions, answers, onToggle }) {
-  return (
-    <div className="checklist">
-      {questions.map(q => (
-        <label key={q.id}>
-          <input type="checkbox" checked={Boolean(answers[q.id]?.length)} onChange={() => onToggle(q.id)} />
-          <span>{q.text}</span>
-        </label>
-      ))}
-    </div>
-  );
+/** Отговорите според вида на страницата: списък, подреждане или избор. */
+function AnswerArea({ test, page, run }) {
+  const t = useText();
+  if (page.kind === 'checkgroup') {
+    return (
+      <>
+        <Checklist questions={page.qs} answers={run.answers} onToggle={run.toggle} />
+        <div className="quiz-next"><Button primary onClick={run.next}>{t('quiz.done')}</Button></div>
+      </>
+    );
+  }
+  const question = page.qs[0];
+  const props = {
+    choices: choicesOf(test, question),
+    value: run.answers[question.id],
+    onAnswer: value => run.answer(question.id, value),
+  };
+  return page.kind === 'ranking'
+    ? <Ranking {...props} />
+    : <Choices key={question.id} picks={picksOf(question)} {...props} />;
 }
 
 export function Quiz({ test, run, onExit }) {
@@ -31,7 +42,7 @@ export function Quiz({ test, run, onExit }) {
   const { page, index, answers } = run;
   const isCheck = page.kind === 'checkgroup';
   const question = page.qs[0];
-  const line = isCheck ? page.title || t('quiz.check_title') : lineOf(question);
+  const line = isCheck ? page.title || t('quiz.check_title') : question.text;
   const host = hostFor(test.number, index);
   const heading = useRef(null);
 
@@ -56,21 +67,13 @@ export function Quiz({ test, run, onExit }) {
       </header>
 
       <Stage host={host} beat={index}
-        expression={expressionFor(line)} shape={balloonShapeFor(line)}>
+        expression={question.mood} shape={balloonShapeFor(line)}>
         <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{hyphenateLong(line)}</h1>
         {isCheck && <p className="qhint">{test.checklist_prompt ?? t('quiz.check_hint')}</p>}
       </Stage>
 
       <Tray tone={host.backdrop}>
-        {isCheck ? (
-          <>
-            <Checklist questions={page.qs} answers={answers} onToggle={run.toggle} />
-            <div className="quiz-next"><Button primary onClick={run.next}>{t('quiz.done')}</Button></div>
-          </>
-        ) : (
-          <Choices key={question.id} choices={choicesOf(test, question)} picks={picksOf(question)}
-            value={answers[question.id]} onAnswer={value => run.answer(question.id, value)} />
-        )}
+        <AnswerArea test={test} page={page} run={run} />
       </Tray>
 
       {test.instructions && (

@@ -51,7 +51,7 @@ export function isPositive(test, q, chosen) {
 }
 
 // ---------- scoring ----------
-// returns { total, perQuestion:{qid:pts}, axes:{axisId:pts}, code, unknown:[...] }
+// returns { total, perQuestion:{qid:pts}, axes:{axisId:pts}, code, order, unknown:[...] }
 export function score(test, ans) {
   const perQ = {}, axes = {}, unknown = [];
   const st = test.scoring ? test.scoring.type : "none_in_source";
@@ -65,9 +65,11 @@ export function score(test, ans) {
       if (q) (axOf[q.id] = axOf[q.id] || []).push(ax.id);
     }
   }
-  let total = 0;
+  let total = 0, order = null;
   for (const q of test.questions) {
     if (!isAnswered(test, q, ans)) { perQ[q.id] = null; continue; }
+    // Тест 37: няма точки, значение има само редът на избраното.
+    if (st === "ranking") { order = ans[q.id]; perQ[q.id] = null; continue; }
     const pts = questionPoints(test, q, ans[q.id]);
     perQ[q.id] = pts;
     total += pts;
@@ -98,7 +100,7 @@ export function score(test, ans) {
     }
   }
   if (st === "none_in_source") unknown.push("scoring.type=none_in_source");
-  return { total: total, perQuestion: perQ, axes: axes, code: code, unknown: unknown };
+  return { total: total, perQuestion: perQ, axes: axes, code: code, order: order, unknown: unknown };
 }
 
 // max achievable (for bars and band check)
@@ -177,33 +179,43 @@ export function interpret(test, res, axisLine = plainAxis) {
     return { type: "best_category", text: text || null, best: keys[0] ?? null };
   }
   if (it.type === "profile_axes") {
-    const lines = [];
-    for (const [axId, pts] of Object.entries(res.axes)) {
-      const ax = ((test.scoring && test.scoring.axes) || []).find(a => a.id === axId);
-      const bands = (it.axes && it.axes[axId]) || it.bands_by_axis || [];
+    const lines = [], points = [];
+    for (const ax of test.scoring.axes) {
+      const pts = res.axes[ax.id] ?? 0; // без нито една отметка оста пак е с 0 точки
+      points.push(pts);
+      const bands = (it.axes && it.axes[ax.id]) || it.bands_by_axis || [];
       const b = findBand(bands, pts);
       const text = b ? b.text : it.text;
-      if (text) lines.push(axisLine({ label: ax ? ax.label : axId, points: pts, text }));
+      if (text) lines.push(axisLine({ label: ax.label, points: pts, text }));
     }
+    if (it.unreliable && Math.max(...points) <= it.unreliable.max) lines.unshift(it.unreliable.text);
+    if (it.note) lines.push(it.note);
     return { type: "profile_axes", text: lines.join("\n\n") || it.text || null };
+  }
+  if (it.type === "ranking") {
+    if (!res.order) return { type: "ranking", text: null, note: "no_text" };
+    const first = res.order[0], last = res.order.at(-1);
+    const { label } = optionsOf(test, test.questions[0]).find(o => o.id === last);
+    const parts = [it.figures[first], it.last.replace("{figure}", label), it.note];
+    return { type: "ranking", text: parts.join("\n\n"), best: first };
   }
   return { type: "none", text: null };
 }
 
 // ---------- wizard page builder ----------
 // Groups questions into wizard pages (one card per question; checkbox tests
-// chunked by section so a 32-item checklist isn't 32 taps of scroll).
+// chunked by page or section so a long checklist isn't one endless scroll).
 export function pages(test) {
   const out = [];
   if (test.answer_mode === "checkbox") {
-    let cur = null, lastSec = null;
+    let cur = null, lastAt = null;
     for (const q of test.questions) {
-      const sec = q.section || "";
-      if (!cur || sec !== lastSec) { cur = { kind: "checkgroup", title: sec, qs: [] }; out.push(cur); lastSec = sec; }
+      const sec = q.section || "", at = q.page ?? sec;
+      if (!cur || at !== lastAt) { cur = { kind: "checkgroup", title: sec, qs: [] }; out.push(cur); lastAt = at; }
       cur.qs.push(q);
     }
   } else {
-    for (const q of test.questions) out.push({ kind: "single", qs: [q] });
+    for (const q of test.questions) out.push({ kind: test.answer_mode === "ranking" ? "ranking" : "single", qs: [q] });
   }
   return out;
 }

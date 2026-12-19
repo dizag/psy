@@ -10,8 +10,11 @@ import * as core from "../src/core.js";
 import { rotationAt } from "../src/lib/rotation.js";
 import { COVER_BACKDROPS, COVER_MEN } from "../src/cast/cast.js";
 import { coverFor, hostFor } from "../src/cast/casting.js";
+import { placeInOrder } from "../src/lib/ranking.js";
+import { withTexts } from "../src/i18n/withTexts.js";
+import { LANGUAGES, SOURCE } from "../src/i18n/languages.js";
 import { hyphenateLong } from "../src/lib/hyphenate.js";
-import { choicesOf, lineOf, picksOf } from "../src/lib/choices.js";
+import { chosenLabel, choicesOf, picksOf } from "../src/lib/choices.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIR = path.join(__dirname, "..", "public", "tests");
@@ -33,7 +36,7 @@ t(`smoke: ${files.length} tests score cleanly`, () => {
     for (const q of d.questions) {
       const opts = core.optionsOf(d, q);
       assert(opts.length > 0, `${f} ${q.id}: empty scale`);
-      ans[q.id] = opts[0].id;
+      ans[q.id] = d.answer_mode === "ranking" ? opts.map(o => o.id) : opts[0].id;
     }
     const r = core.score(d, ans);
     assert(Number.isFinite(r.total), `${f}: total NaN`);
@@ -179,6 +182,37 @@ t("pages(): checkbox tests chunk by section", () => {
   assert(pg.length < d.questions.length, "checkbox test should chunk");
 });
 
+t("T27 reaches 7–35 and says who is contactable", () => {
+  const d = load("T27");
+  const by = pick => core.score(d, Object.fromEntries(d.questions.map(q => [q.id, Object.entries(q.key).sort((a, b) => pick * (a[1] - b[1]))[0][0]])));
+  assert.deepStrictEqual([by(1).total, by(-1).total], [7, 35]);
+  assert(core.interpret(d, by(-1)).text.includes("безспорно сте контактен"));
+});
+t("T33 eight octants of 16 statements, eight pages; few ticks are unreliable", () => {
+  const d = load("T33"), count = {};
+  for (const a of d.scoring.axes) { assert.strictEqual(a.questions.length, 16); for (const n of a.questions) count[n] = (count[n] || 0) + 1; }
+  assert(d.questions.every(q => count[q.num] === 1));
+  assert.deepStrictEqual(core.pages(d).map(p => p.qs.length), Array(8).fill(16));
+  const tick = list => Object.fromEntries(list.map(n => ["Q" + n, ["yes"]]));
+  assert(core.interpret(d, core.score(d, {})).text.includes("недостоверни"));
+  const lead = core.interpret(d, core.score(d, tick(d.scoring.axes[0].questions))).text;
+  assert(lead.includes("ВЛАСТНОСТ — ЛИДЕРСТВО (16)") && lead.includes("деспотизъм") && !lead.includes("недостоверни"));
+  for (const a of d.scoring.axes) for (let n = 0; n <= 16; n++)
+    assert.strictEqual(d.interpretation.axes[a.id].filter(b => n >= b.min && n <= b.max).length, 1, `${a.id} ${n}`);
+});
+t("T37 reads the first and the last figure, in the chosen order", () => {
+  const d = load("T37"), q = d.questions[0], order = ["circle", "zigzag", "square", "triangle", "rectangle"];
+  const text = core.interpret(d, core.score(d, { Q1: order })).text;
+  assert(text.startsWith("Кръгът е митологичен") && text.includes("При вас това е: Правоъгълник."));
+  assert.strictEqual(chosenLabel(d, q, order), "Кръг, Зигзаг, Квадрат, Триъгълник, Правоъгълник");
+});
+t("ranking: second press removes, the last one falls into place", () => {
+  const all = ["a", "b", "c"];
+  assert.deepStrictEqual(placeInOrder([], "b", all), ["b"]);
+  assert.deepStrictEqual(placeInOrder(["b"], "a", all), ["b", "a", "c"]);
+  assert.deepStrictEqual(placeInOrder(["b", "a", "c"], "b", all), ["a", "c"]);
+});
+
 // ---- choices: the real answer text is shown, never a bare letter ----
 t("choicesOf(): no bare letters in any playable test", () => {
   for (const f of files) {
@@ -188,9 +222,9 @@ t("choicesOf(): no bare letters in any playable test", () => {
       assert(!/^[а-е]\)?$/i.test(c.label), `${f} ${q.id}: "${c.label}"`);
   }
 });
-t("T20 options are split from the question; T36 wants 3 and 2 answers", () => {
+t("T20 options are apart from the question; T36 wants 3 and 2 answers", () => {
   const q = load("T20").questions[0];
-  assert.strictEqual(lineOf(q), "Вие се отбивате в някакво учреждение:");
+  assert.strictEqual(q.text, "Вие се отбивате в някакво учреждение:");
   assert.strictEqual(choicesOf(load("T20"), q).length, 3);
   const d = load("T36");
   assert.deepStrictEqual(d.questions.map(picksOf).filter(n => n > 1), [3, 2]);
@@ -207,6 +241,46 @@ t("i18n: places are filled, missing keys fall back, every used key exists", () =
     for (const [, key] of code.matchAll(/'((?:app|nav|theme|catalog|banner|slides|quiz|result|cast)\.[a-z_]+)'/g))
       assert(bg[key], `${f}: ${key}`);
     if (f.endsWith(".jsx")) assert(!/[А-Яа-я]/.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")), `${f}: текст извън езиковия файл`);
+  }
+});
+t("i18n: every language has every key with the same places", () => {
+  const places = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  for (const { id, texts } of LANGUAGES) {
+    assert.deepStrictEqual(Object.keys(texts).sort(), Object.keys(bg).sort(), id);
+    for (const k of Object.keys(bg)) assert.strictEqual(places(texts[k]), places(bg[k]), `${id} ${k}`);
+  }
+});
+t("translated tests: nothing shown stays in Bulgarian, scores are the same", () => {
+  for (const { id: lang } of LANGUAGES.filter(l => l.id !== SOURCE)) {
+    const tr = f => JSON.parse(readFileSync(path.join(DIR, lang, f), "utf8"));
+    const titles = withTexts(load("tests"), tr("tests.json"));
+    for (const f of files) {
+      const source = load(f.slice(0, -5)), d = withTexts(source, tr(f));
+      const note = `${lang} ${f}`, clean = s => assert(s && !/[А-Яа-я]/.test(s), `${note}: ${s}`);
+      clean(d.title); if (d.instructions) clean(d.instructions); if (d.checklist_prompt) clean(d.checklist_prompt);
+      assert.strictEqual(titles.find(m => m.id === d.id).title, d.title, note);
+      (d.data_gaps ?? []).forEach(clean);
+      d.questions.forEach((q, i) => {
+        clean(q.text); if (d.answer_mode === "checkbox" && q.section) clean(q.section);
+        assert.deepStrictEqual({ ...q, text: 0, options: 0, section: 0 }, { ...source.questions[i], text: 0, options: 0, section: 0 }, note);
+        if (d.answer_mode !== "checkbox") choicesOf(d, q).forEach(c => clean(c.label));
+      });
+      const ages = d.interpretation.age_selector?.map(a => a.id) ?? [undefined];
+      for (let k = 0; k < 8; k++) for (const age of ages) { // различни отговори → различни тълкувания
+        const ans = Object.fromEntries(d.questions.map((q, i) => {
+          const ids = core.optionsOf(d, q).map(o => o.id);
+          return [q.id, d.answer_mode === "ranking" ? [...ids.slice(k % 5), ...ids.slice(0, k % 5)] : ids[k < ids.length ? k : (i * k) % ids.length]];
+        }));
+        const r = core.score(d, ans);
+        assert.deepStrictEqual(r, core.score(source, ans), note);
+        const { text } = core.interpret(d, { ...r, age });
+        if (text) clean(text);
+      }
+      JSON.stringify(d.interpretation, (key, v) => {
+        if (key === "text" || (key === "" ? false : typeof v === "string" && v.length > 60)) clean(v);
+        return v;
+      });
+    }
   }
 });
 t("rotation: stable per test, no repeats in a row, even shares", () => {

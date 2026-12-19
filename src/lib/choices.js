@@ -1,6 +1,5 @@
 /* Отговорите така, както се показват: истинският текст, а не буквата от книгата.
- * Данните ги пазят в четири форми: масив с text, масив с label, обект {a: текст}
- * или редове „а) …“ в самия въпрос (Тест 20). */
+ * Данните ги пазят в три форми: масив с text, масив с label или обект {a: текст}. */
 import { optionsOf } from '../core.js';
 
 const tidy = s => {
@@ -8,14 +7,9 @@ const tidy = s => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-const EMBEDDED = /\n\s*[а-е]\)\s*/;
-
-/** Въпросът без вградените в него отговори. */
-export const lineOf = question => question.text.split(EMBEDDED)[0];
-
-function ownText(question, id, index) {
+function ownText(question, id) {
   const own = question.options;
-  if (!own) return question.text.split(EMBEDDED)[index + 1];
+  if (!own) return undefined;
   if (!Array.isArray(own)) return own[id];
   const o = own.find(x => x.id === id);
   return o?.text ?? o?.label;
@@ -23,11 +17,13 @@ function ownText(question, id, index) {
 
 /** [{id, label}] за въпроса. */
 export const choicesOf = (test, question) =>
-  optionsOf(test, question).map((o, i) => ({ id: o.id, label: tidy(ownText(question, o.id, i) ?? o.label) }));
+  optionsOf(test, question).map(o => ({ id: o.id, label: tidy(ownText(question, o.id) ?? o.label) }));
 
 /** Колко отговора иска въпросът; обикновено един. */
 export const picksOf = question => question.picks ?? 1;
 
-/** Избраното като текст, независимо дали е един отговор или няколко. */
-export const chosenLabel = (test, question, value) =>
-  choicesOf(test, question).filter(c => [value].flat().includes(c.id)).map(c => c.label).join(', ');
+/** Избраното като текст в реда, в който е избрано; един отговор или няколко. */
+export function chosenLabel(test, question, value) {
+  const choices = choicesOf(test, question);
+  return [value].flat().map(id => choices.find(c => c.id === id)?.label).filter(Boolean).join(', ');
+}

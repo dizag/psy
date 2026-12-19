@@ -1,0 +1,62 @@
+/** Interface texts in English. Keys as in bg.js; {name} is replaced by a value. */
+export default {
+  'app.title': 'Psy Test',
+  'app.loading': 'Loading…',
+  'app.error': 'Could not load {file}. Please reload the page.',
+
+  'nav.all': 'All tests',
+  'nav.back': 'Back',
+  'nav.restart': 'Start over',
+
+  'language.pick': 'Language',
+
+  'theme.dark': 'Dark theme',
+  'theme.light': 'Light theme',
+
+  'catalog.title': 'Tests',
+  'catalog.search': 'Search by number or name',
+  'catalog.placeholder': 'Number or name',
+  'catalog.count': '{count} questions',
+  'catalog.count_one': '1 question',
+  'catalog.missing': 'Missing from the book',
+  'catalog.partial': 'Incomplete, cannot be taken',
+  'catalog.empty': 'No test matches “{query}”. Try another word.',
+
+  'banner.nav': 'Change the test in the banner',
+  'banner.start': 'Start the test',
+  'slides.back': 'Previous',
+  'slides.next': 'Next',
+  'slides.pause': 'Pause the slides',
+  'slides.play': 'Play the slides',
+
+  'quiz.progress': 'Progress',
+  'quiz.step': '{step} of {total}',
+  'quiz.check_title': 'Tick what is true',
+  'quiz.check_hint': 'Tick everything that applies to you.',
+  'quiz.done': 'Done',
+  'quiz.help': 'Test instructions',
+  'quiz.ranked': '{count} of {total} in order',
+  'quiz.picked': '{count} of {total} chosen',
+
+  'result.code': 'your code',
+  'result.max': 'out of {max} points',
+  'result.points': 'points',
+  'result.group': '{group}:',
+  'result.group_count': '{count}\u00a0“yes”',
+  'result.axis': '{label} ({points} pts): {text}',
+  'result.meaning': 'What it means',
+  'result.age': 'Age',
+  'result.no_text': 'The book has no interpretation for this result.',
+  'result.code_incomplete': 'There is no result because some questions were not answered.',
+  'result.answers': 'My answers',
+  'result.answer_points': '{answer} ({points} pts)',
+  'result.yes': 'yes',
+  'result.no': 'no',
+  'result.no_answer': 'no answer',
+  'result.notes': 'Notes on the accuracy of the text',
+
+  'cast.blonde_woman': 'Blonde woman',
+  'cast.bandana_woman': 'Dark-haired woman with a red polka-dot bandana',
+  'cast.blond_man': 'Blond man',
+  'cast.humph_man': 'Smiling man resting his head on his hands',
+};

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BASE = process.argv[2] || 'http://127.0.0.1:4611/';
-const SKIP = new Set(['T27', 'T33']); // липсва / не е за попълване
+const LANGUAGE = process.env.LANGUAGE_ID || 'bg';   // bg | en | fr
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
 // Кой Chromium да ползваме: default-ът на playwright, после каквото има в кеша.
@@ -35,14 +35,23 @@ if (!browser) { console.log('NO BROWSER — npm i -D playwright && npx playwrigh
 
 const pub = path.join(__dirname, '..', 'public', 'tests');
 const manifest = JSON.parse(fs.readFileSync(path.join(pub, 'tests.json'), 'utf8'))
-  .filter(m => m.file && !SKIP.has(m.id) && m.playable !== false && (!ONLY || ONLY.has(m.id)));
+  .filter(m => m.file && (!ONLY || ONLY.has(m.id)));
+
+const texts = (await import(`../src/i18n/${LANGUAGE}.js`)).default;
+if (LANGUAGE !== 'bg') {
+  for (const m of manifest) {
+    m.title = JSON.parse(fs.readFileSync(path.join(pub, LANGUAGE, m.file), 'utf8')).title;
+  }
+}
 
 const page = await browser.newPage({ viewport: { width: 900, height: 1400 } });
+await page.addInitScript((id) => localStorage.setItem('psy-language', id), LANGUAGE);
 let fails = 0;
 
 for (const m of manifest) {
   await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForSelector('.test-row', { timeout: 8000 });
+  await page.waitForFunction((t) => document.body.innerText.replaceAll('\u00AD', '').includes(t), m.title, { timeout: 8000 }).catch(() => {});
   const numStr = String(m.number).padStart(2, '0');
   const clicked = await page.evaluate((n) => {
     const rows = [...document.querySelectorAll('.test-row')];
@@ -59,12 +68,14 @@ for (const m of manifest) {
   while (guard++ < 1500) {
     const step = await page.evaluate(() => {
       if (document.querySelector('.result')) return 'done';
+      const place = document.querySelector('.ranking-figure[aria-pressed="false"]');
+      if (place) { place.click(); return 'place'; }
       const o = document.querySelector('.opts .opt[aria-pressed="false"]');
-      if (o && /^[а-е]\)?$/i.test(o.lastChild.textContent.trim())) return 'bare'; // буква вместо текст
+      if (o && /^[а-еa-f]\)?$/i.test(o.lastChild.textContent.trim())) return 'bare'; // буква вместо текст
       if (o) { o.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'opt'; }
       const b = document.querySelector('.checklist input:not(:checked)');
       if (b) { b.click(); return 'box'; }
-      const go = [...document.querySelectorAll('button')].find(x => x.textContent.includes('Готово'));
+      const go = [...document.querySelectorAll('button')].find(x => x.matches('.btn-primary'));
       if (go) { go.dispatchEvent(new MouseEvent('click', { bubbles: true })); return 'btn'; }
       return 'stuck';
     });
@@ -73,19 +84,21 @@ for (const m of manifest) {
   }
   await page.waitForSelector('.result', { timeout: 8000 }).catch(() => {});
   const ok = await page.locator('.result').count();
-  const state = await page.evaluate(() => {
+  const state = await page.evaluate((noAnswer) => {
     const li = [...document.querySelectorAll('.review li')];
     return {
       body: document.body.innerText.replaceAll('\u00AD', ''), // без меките тирета
       score: ((document.querySelector('.bigscore') || {}).textContent || '').trim(),
-      un: li.filter(x => x.textContent.includes('няма отговор')).length,
+      un: li.filter(x => x.textContent.includes(noAnswer)).length,
       nItems: li.length
     };
-  }).catch(() => ({ body: '', score: '', un: -1, nItems: -1 }));
+  }, texts['result.no_answer']).catch(() => ({ body: '', score: '', un: -1, nItems: -1 }));
   // екранът трябва да е резултат ОТ ТАЗИ тест (преди hasText бъркаше редове)
   const titleOk = state.body.includes(m.title.slice(0, 24));
-  const bad = !ok || state.un !== 0 || !titleOk;
-  if (bad) { fails++; console.log(`FAIL ${m.id} ${m.title} — result:${ok} unanswered:${state.un} titleInBody:${titleOk}`); }
+  // на чужд език не остава нищо на кирилица
+  const left = LANGUAGE === 'bg' ? null : state.body.match(/.{0,20}[А-Яа-я]+.{0,20}/);
+  const bad = !ok || state.un !== 0 || !titleOk || left;
+  if (bad) { fails++; console.log(`FAIL ${m.id} ${m.title} — result:${ok} unanswered:${state.un} titleInBody:${titleOk} cyrillic:${left}`); }
   else console.log(`ok   ${m.id} → ${state.score || 'n/a'} (un:0, ${state.nItems} items)`);
 }
 await browser.close();

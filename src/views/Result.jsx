@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { score, interpret, maxScore } from '../core.js';
 import { hostFor } from '../cast/casting.js';
 import { useText } from '../i18n/useText.js';
-import { chosenLabel, lineOf } from '../lib/choices.js';
+import { chosenLabel } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
 import { BalloonCloseup } from '../components/BalloonCloseup.jsx';
+import { Figure } from '../components/Figure.jsx';
 import { IconButton } from '../components/IconButton.jsx';
 import { LIST, RESTART } from '../components/icons.jsx';
 import { Stage } from '../components/Stage.jsx';
@@ -12,7 +13,7 @@ import { ThoughtTitle } from '../components/ThoughtTitle.jsx';
 import { Tray } from '../components/Tray.jsx';
 import './Result.css';
 
-/** Голямото число според вида оценяване: код, брой „да“ или точки. */
+/** Голямото число според вида оценяване: код, брой „да“, основна фигура или точки. */
 function Headline({ test, res }) {
   const t = useText();
   const type = test.scoring.type;
@@ -23,6 +24,10 @@ function Headline({ test, res }) {
         {test.scoring.axes.map(a => <li key={a.id}>{t('result.group', { group: a.label })} <b>{t('result.group_count', { count: res.axes[a.id] ?? 0 })}</b></li>)}
       </ul>
     );
+  }
+  if (type === 'ranking') {
+    const [first] = test.questions;
+    return <p className="bigfigure"><Figure id={res.order[0]} />{chosenLabel(test, first, res.order[0])}</p>;
   }
   const max = maxScore(test);
   return <p className="bigscore">{res.total}<small>{max ? t('result.max', { max }) : t('result.points')}</small></p>;
@@ -46,7 +51,7 @@ function Review({ test, answers, points }) {
       <ol>
         {test.questions.map(q => (
           <li key={q.id}>
-            <span>{q.num ? `${q.num}. ` : ''}{lineOf(q)}</span>
+            <span>{q.num ? `${q.num}. ` : ''}{q.text}</span>
             <b>{shown(q)}</b>
           </li>
         ))}

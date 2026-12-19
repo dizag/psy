@@ -1,5 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
-import { useJson } from './hooks/useJson.js';
+import { useLanguage } from './hooks/useLanguage.js';
+import { useTestFile } from './hooks/useTestFile.js';
+import { TextProvider } from './i18n/TextProvider.jsx';
 import { useText } from './i18n/useText.js';
 import { SiteFooter } from './components/SiteFooter.jsx';
 import { Catalog } from './views/Catalog.jsx';
@@ -9,9 +11,10 @@ import { TestSession } from './views/TestSession.jsx';
 /** Текущият екран: съобщение, списъкът с тестове или избраният тест. */
 function Screen() {
   const t = useText();
+  const [language] = useLanguage();
   const [picked, setPicked] = useState(null);
-  const manifest = useJson('tests/tests.json');
-  const test = useJson(picked && `tests/${picked.file}`);
+  const manifest = useTestFile('tests.json', language);
+  const test = useTestFile(picked?.file ?? null, language);
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [picked]);
 
   const error = manifest.error || test.error;
@@ -22,5 +25,5 @@ function Screen() {
 }
 
 export default function App() {
-  return <><Screen /><SiteFooter /></>;
+  return <TextProvider><Screen /><SiteFooter /></TextProvider>;
 }

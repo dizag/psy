@@ -1,0 +1,62 @@
+/** Textes de l'interface en français. Clés de bg.js ; {nom} est remplacé par une valeur. */
+export default {
+  'app.title': 'Psy Test',
+  'app.loading': 'Chargement…',
+  'app.error': 'Impossible de charger {file}. Rechargez la page.',
+
+  'nav.all': 'Tous les tests',
+  'nav.back': 'Retour',
+  'nav.restart': 'Recommencer',
+
+  'language.pick': 'Langue',
+
+  'theme.dark': 'Thème sombre',
+  'theme.light': 'Thème clair',
+
+  'catalog.title': 'Tests',
+  'catalog.search': 'Rechercher par numéro ou par nom',
+  'catalog.placeholder': 'Numéro ou nom',
+  'catalog.count': '{count} questions',
+  'catalog.count_one': '1 question',
+  'catalog.missing': 'Absent du livre',
+  'catalog.partial': 'Incomplet, ne peut pas être rempli',
+  'catalog.empty': 'Aucun test pour « {query} ». Essayez un autre mot.',
+
+  'banner.nav': 'Changer le test de la bannière',
+  'banner.start': 'Commencer le test',
+  'slides.back': 'Précédent',
+  'slides.next': 'Suivant',
+  'slides.pause': 'Arrêter le défilement',
+  'slides.play': 'Lancer le défilement',
+
+  'quiz.progress': 'Progression',
+  'quiz.step': '{step} sur {total}',
+  'quiz.check_title': 'Cochez ce qui est vrai',
+  'quiz.check_hint': 'Cochez tout ce qui vous correspond.',
+  'quiz.done': 'Terminé',
+  'quiz.help': 'Consignes du test',
+  'quiz.ranked': '{count} sur {total} classées',
+  'quiz.picked': '{count} sur {total} choisies',
+
+  'result.code': 'votre code',
+  'result.max': 'sur {max} points',
+  'result.points': 'points',
+  'result.group': '{group} :',
+  'result.group_count': '{count}\u00a0« oui »',
+  'result.axis': '{label} ({points} pts) : {text}',
+  'result.meaning': 'Ce que cela signifie',
+  'result.age': 'Âge',
+  'result.no_text': 'Le livre ne donne pas d’interprétation pour ce résultat.',
+  'result.code_incomplete': 'Pas de résultat, car certaines questions sont restées sans réponse.',
+  'result.answers': 'Mes réponses',
+  'result.answer_points': '{answer} ({points} pts)',
+  'result.yes': 'oui',
+  'result.no': 'non',
+  'result.no_answer': 'sans réponse',
+  'result.notes': 'Remarques sur l’exactitude du texte',
+
+  'cast.blonde_woman': 'Femme blonde',
+  'cast.bandana_woman': 'Femme brune avec un bandana rouge à pois',
+  'cast.blond_man': 'Homme blond',
+  'cast.humph_man': 'Homme souriant, la tête appuyée sur les mains',
+};

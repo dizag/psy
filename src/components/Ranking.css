@@ -1,0 +1,46 @@
+.ranking {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+
+  & .ranking-figures {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+  & .ranking-figure {
+    position: relative;
+    flex: 0 1 150px;
+    min-width: 136px;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 18px 8px 12px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  & .figure { width: 76px; height: 76px; }
+  & .ranking-place {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px dashed var(--hairline);
+    border-radius: 50%;
+  }
+  & .ranking-figure[aria-pressed='true'] { background: var(--yellow); color: #111; }
+  & .ranking-figure[aria-pressed='true'] .ranking-place { border: 0; background: #111; color: #fff; }
+  & .ranking-count { font-weight: 600; }
+
+  @media (hover: hover) {
+    & .ranking-figure:hover { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+  }
+}

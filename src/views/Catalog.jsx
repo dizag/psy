@@ -7,8 +7,10 @@ import './Catalog.css';
 
 const matches = (m, s) => !s || `${m.id} ${m.number} ${m.title}`.toLowerCase().includes(s);
 const isPlayable = m => m.status === 'ok';
-const metaOf = (test, t) =>
-  (isPlayable(test) ? t('catalog.count', { count: test.count }) : t(`catalog.${test.status}`));
+function metaOf(test, t) {
+  if (!isPlayable(test)) return t(`catalog.${test.status}`);
+  return test.count === 1 ? t('catalog.count_one') : t('catalog.count', { count: test.count });
+}
 
 function TestRow({ test, onPick }) {
   const t = useText();

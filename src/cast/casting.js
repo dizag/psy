@@ -1,9 +1,6 @@
-/* Кой пита, с какво изражение и с какъв балон. Без DOM и без React. */
+/* Кой пита, от коя страна и с какъв балон. Без DOM и без React. */
 import { rotationAt, stretchAt, wrap } from '../lib/rotation.js';
 import { COVER_BACKDROPS, COVER_MEN, COVER_WOMEN, HOSTS } from './cast.js';
-
-const WORRY = ['страх', 'тревог', 'притесн', 'тъга', 'плач', 'безпоко', 'несигур',
-  'гняв', 'ядос', 'раздразн', 'напрегн', 'конфликт', 'скандал', 'карат'];
 
 const SIDES = ['left', 'left', 'right', 'right']; // поравно, най-много три поред
 const SIDE_SEED = 1000; // страната не зависи от това кой пита
@@ -45,11 +42,6 @@ export const coverFor = (seed, step) => {
     speaker: rotationAt(SIDES, SIDE_SEED + seed, wrap(step, SPEAKER_CYCLE)),
   };
 };
-
-export function expressionFor(text = '') {
-  const t = text.toLowerCase();
-  return WORRY.some(k => t.includes(k)) ? 'worried' : 'calm';
-}
 
 /** Кратките реплики са „възклик“, дългите – спокоен балон. */
 export const balloonShapeFor = (text = '') => (text.length <= 60 ? 'shout' : 'speech');
