@@ -1,29 +1,30 @@
 /* Данни за водещите. Всички рисунки гледат надясно и са с прозрачен фон
  * (scripts/build_cast.py). mouth = устата като дял от ширината/височината;
- * балонът сочи към нея, а бъдещата анимация ще сменя кадрите там. */
+ * балонът сочи към нея, а бъдещата анимация ще сменя кадрите там.
+ * Описанията са в езиковия файл под cast.<id>. */
 
 const blondeWoman = {
-  alt: 'Руса жена',
+  id: 'blonde_woman',
   width: 615, height: 1100,
   mouth: { x: 0.9, y: 0.75 },
   frames: { calm: 'smile_woman', worried: 'worried_woman' }, // еднакъв кадър, различна уста
 };
 const bandanaWoman = {
-  alt: 'Тъмнокоса жена с червена кърпа на точки',
+  id: 'bandana_woman',
   width: 815, height: 1100,
   mouth: { x: 0.94, y: 0.58 },
   frames: { calm: 'calm_woman' },
 };
 
 const blondMan = {
-  alt: 'Рус мъж',
+  id: 'blond_man',
   width: 920, height: 1100,
   mouth: { x: 0.9, y: 0.77 },
   frames: { calm: 'surprised_man' },
 };
 
 const humphMan = {
-  alt: 'Усмихнат мъж, подпрял глава на ръцете си',
+  id: 'humph_man',
   width: 889, height: 1100,
   mouth: { x: 0.87, y: 0.665 },
   frames: { calm: 'humph_man' },

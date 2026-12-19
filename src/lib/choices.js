@@ -21,21 +21,12 @@ function ownText(question, id, index) {
   return o?.text ?? o?.label;
 }
 
-/** Числова скала без етикети (Тест 32): краищата се назовават. */
-function nameEnds(choices) {
-  if (!choices.every(c => /^\d$/.test(c.label))) return choices;
-  const ends = { 0: ', най-малко', [choices.length - 1]: ', най-много' };
-  return choices.map((c, i) => ({ ...c, label: c.label + (ends[i] ?? '') }));
-}
-
 /** [{id, label}] за въпроса. */
-export const choicesOf = (test, question) => nameEnds(
-  optionsOf(test, question).map((o, i) => ({ id: o.id, label: tidy(ownText(question, o.id, i) ?? o.label) })));
+export const choicesOf = (test, question) =>
+  optionsOf(test, question).map((o, i) => ({ id: o.id, label: tidy(ownText(question, o.id, i) ?? o.label) }));
 
-const COUNTS = { два: 2, три: 3 };
-
-/** Колко отговора иска въпросът („Дайте два отговора“ в самия текст). */
-export const picksOf = question => COUNTS[/Дайте (два|три) отговора/.exec(question.text)?.[1]] ?? 1;
+/** Колко отговора иска въпросът; обикновено един. */
+export const picksOf = question => question.picks ?? 1;
 
 /** Избраното като текст, независимо дали е един отговор или няколко. */
 export const chosenLabel = (test, question, value) =>

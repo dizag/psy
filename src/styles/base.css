@@ -36,7 +36,9 @@ summary { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 [tabindex='-1']:focus { outline: none; }
 
-#root { min-height: 100dvh; }
+/* Екранът заема свободната височина, а лентата стои най-долу и при кратка страница. */
+#root { display: grid; grid-template: 1fr auto / minmax(0, 1fr); min-height: 100dvh; }
+#root > main { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

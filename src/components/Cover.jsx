@@ -32,7 +32,7 @@ export function Cover({ actors, backdrops, backdrop, speaker, step, footer, chil
         <Panel ref={field}>
           <BackdropFade names={backdrops} current={backdrop} />
           {actors.map(({ character, side, onStage }) => (
-            <div key={character.alt} ref={onStage && side === speaker ? speaking : null}
+            <div key={character.id} ref={onStage && side === speaker ? speaking : null}
               className="cover-actor" data-side={side} data-on-stage={onStage}
               style={{ '--ratio': ratioOf(character) }}>
               <Host character={character} expression="calm" />

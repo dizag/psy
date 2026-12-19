@@ -1,3 +1,4 @@
+import { useText } from '../i18n/useText.js';
 import './SlideNav.css';
 
 const ICONS = {
@@ -17,11 +18,12 @@ function IconButton({ icon, label, onClick }) {
 
 /** Назад, пауза и напред за въртящ се банер. */
 export function SlideNav({ label, playing, onBack, onToggle, onNext }) {
+  const t = useText();
   return (
     <div className="slide-nav" role="group" aria-label={label}>
-      <IconButton icon="back" label="Предишен" onClick={onBack} />
-      <IconButton icon={playing ? 'pause' : 'play'} label={playing ? 'Спри смяната' : 'Пусни смяната'} onClick={onToggle} />
-      <IconButton icon="next" label="Следващ" onClick={onNext} />
+      <IconButton icon="back" label={t('slides.back')} onClick={onBack} />
+      <IconButton icon={playing ? 'pause' : 'play'} label={t(playing ? 'slides.pause' : 'slides.play')} onClick={onToggle} />
+      <IconButton icon="next" label={t('slides.next')} onClick={onNext} />
     </div>
   );
 }

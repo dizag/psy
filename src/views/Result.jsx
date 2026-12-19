@@ -1,50 +1,53 @@
 import { useState } from 'react';
 import { score, interpret, maxScore } from '../core.js';
 import { hostFor } from '../cast/casting.js';
+import { useText } from '../i18n/useText.js';
 import { chosenLabel, lineOf } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
 import { BalloonCloseup } from '../components/BalloonCloseup.jsx';
-import { Button } from '../components/Button.jsx';
+import { IconButton } from '../components/IconButton.jsx';
+import { LIST, RESTART } from '../components/icons.jsx';
 import { Stage } from '../components/Stage.jsx';
 import { ThoughtTitle } from '../components/ThoughtTitle.jsx';
 import { Tray } from '../components/Tray.jsx';
 import './Result.css';
 
-const NO_KEY = 'В книгата няма тълкуване за този резултат.';
-
-/** „ВИЕ СЕ ОТНАСЯТЕ КЪМ ЕКСТРАВЕРТИТЕ, АКО:“ -> „екстравертите“ */
-const axisName = label => label.replace(/^вие се отнасяте към\s+|,?\s*ако:?$/gi, '').toLowerCase();
-
 /** Голямото число според вида оценяване: код, брой „да“ или точки. */
 function Headline({ test, res }) {
+  const t = useText();
   const type = test.scoring.type;
-  if (type === 'majority_code') return <p className="bigscore">{res.code ?? '—'}<small>вашият код</small></p>;
+  if (type === 'majority_code') return <p className="bigscore">{res.code ?? '—'}<small>{t('result.code')}</small></p>;
   if (type === 'count_yes_per_group') {
     return (
       <ul className="axes">
-        {test.scoring.axes.map(a => <li key={a.id}>Към {axisName(a.label)}: <b>{res.axes[a.id] ?? 0}&nbsp;„да“</b></li>)}
+        {test.scoring.axes.map(a => <li key={a.id}>{t('result.group', { group: a.label })} <b>{t('result.group_count', { count: res.axes[a.id] ?? 0 })}</b></li>)}
       </ul>
     );
   }
   const max = maxScore(test);
-  return <p className="bigscore">{res.total}<small>{max ? `от ${max} точки` : 'точки'}</small></p>;
+  return <p className="bigscore">{res.total}<small>{max ? t('result.max', { max }) : t('result.points')}</small></p>;
 }
 
-function answerLabel(test, q, value) {
-  if (test.answer_mode === 'checkbox') return value?.length ? 'да' : 'не';
-  if (!value) return 'няма отговор';
+function answerLabel(t, test, q, value) {
+  if (test.answer_mode === 'checkbox') return t(value?.length ? 'result.yes' : 'result.no');
+  if (!value) return t('result.no_answer');
   return chosenLabel(test, q, value);
 }
 
 function Review({ test, answers, points }) {
+  const t = useText();
+  const shown = q => {
+    const answer = answerLabel(t, test, q, answers[q.id]);
+    return points[q.id] == null ? answer : t('result.answer_points', { answer, points: points[q.id] });
+  };
   return (
     <details className="card review">
-      <summary>Моите отговори</summary>
+      <summary>{t('result.answers')}</summary>
       <ol>
         {test.questions.map(q => (
           <li key={q.id}>
             <span>{q.num ? `${q.num}. ` : ''}{lineOf(q)}</span>
-            <b>{answerLabel(test, q, answers[q.id])}{points[q.id] != null && ` (${points[q.id]} т.)`}</b>
+            <b>{shown(q)}</b>
           </li>
         ))}
       </ol>
@@ -53,38 +56,39 @@ function Review({ test, answers, points }) {
 }
 
 export function Result({ test, beat, answers, onExit, onRestart }) {
+  const t = useText();
   const ages = test.interpretation?.age_selector;
   const [age, setAge] = useState(ages?.[0].id ?? null);
   const res = score(test, answers);
-  const meaning = interpret(test, { ...res, age });
+  const meaning = interpret(test, { ...res, age }, axis => t('result.axis', axis));
   const host = hostFor(test.number, beat);
   return (
     <main className="result">
       <header className="result-head">
-        <Button onClick={onExit}>Всички тестове</Button>
-        <Button onClick={onRestart}>Отначало</Button>
+        <IconButton label={t('nav.all')} icon={LIST} onClick={onExit} />
+        <IconButton label={t('nav.restart')} icon={RESTART} onClick={onRestart} />
       </header>
       <Stage host={host} shape="shout">
         <h1>{hyphenateLong(test.title)}</h1>
         <Headline test={test} res={res} />
       </Stage>
       <Tray tone={host.backdrop}>
-        <ThoughtTitle side={host.side}>Какво означава</ThoughtTitle>
+        <ThoughtTitle side={host.side}>{t('result.meaning')}</ThoughtTitle>
         {ages && (
-          <div className="agepick" role="group" aria-label="Възраст">
-            <span>Възраст</span>
+          <div className="agepick" role="group" aria-label={t('result.age')}>
+            <span>{t('result.age')}</span>
             {ages.map(a => (
               <button key={a.id} type="button" aria-pressed={age === a.id} onClick={() => setAge(a.id)}>{a.label}</button>
             ))}
           </div>
         )}
         <BalloonCloseup>
-          <p className="meaning">{meaning.text || meaning.note || NO_KEY}</p>
+          <p className="meaning">{meaning.text || t(`result.${meaning.note ?? 'no_text'}`)}</p>
         </BalloonCloseup>
         <Review test={test} answers={answers} points={res.perQuestion} />
         {test.data_gaps?.length > 0 && (
           <details className="card">
-            <summary>Бележки за точността на текста</summary>
+            <summary>{t('result.notes')}</summary>
             <ul className="gaps">{test.data_gaps.map(g => <li key={g}>{g}</li>)}</ul>
           </details>
         )}

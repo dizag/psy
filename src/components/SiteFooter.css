@@ -1,0 +1,21 @@
+.site-footer {
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
+  padding: 4px 16px calc(4px + env(safe-area-inset-bottom));
+
+  & .site-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1048px;
+    margin: 0 auto;
+  }
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+}

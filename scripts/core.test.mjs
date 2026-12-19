@@ -3,6 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert";
 import { fileURLToPath } from "node:url";
+import { readdirSync, readFileSync } from "node:fs";
+import bg from "../src/i18n/bg.js";
+import { fill, translator } from "../src/i18n/translate.js";
 import * as core from "../src/core.js";
 import { rotationAt } from "../src/lib/rotation.js";
 import { COVER_BACKDROPS, COVER_MEN } from "../src/cast/cast.js";
@@ -194,6 +197,18 @@ t("T20 options are split from the question; T36 wants 3 and 2 answers", () => {
   assert.strictEqual(core.score(d, { Q4: ["c", "d", "f"] }).total, 3);
 });
 
+t("i18n: places are filled, missing keys fall back, every used key exists", () => {
+  assert.strictEqual(fill("{a} от {b}", { a: 0, b: 3 }), "0 от 3");
+  assert.strictEqual(translator({}, { x: "да" })("x"), "да");
+  const src = path.join(__dirname, "..", "src");
+  const jsx = readdirSync(src, { recursive: true }).filter(f => /\.jsx?$/.test(f) && !f.startsWith("i18n"));
+  for (const f of jsx) {
+    const code = readFileSync(path.join(src, f), "utf8");
+    for (const [, key] of code.matchAll(/'((?:app|nav|theme|catalog|banner|slides|quiz|result|cast)\.[a-z_]+)'/g))
+      assert(bg[key], `${f}: ${key}`);
+    if (f.endsWith(".jsx")) assert(!/[А-Яа-я]/.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "")), `${f}: текст извън езиковия файл`);
+  }
+});
 t("rotation: stable per test, no repeats in a row, even shares", () => {
   const hosts = ["a", "b", "c"], orders = new Set();
   for (let seed = 1; seed <= 60; seed++) {
@@ -219,7 +234,7 @@ t("casting: each cover step replaces one character, man facing woman", () => {
       const [a, b] = seen(seed, step), [c, d] = seen(seed, step + 1);
       assert.notEqual(COVER_MEN.includes(a), COVER_MEN.includes(b));
       assert.notEqual(a === c, b === d);
-      pairs.add(a.alt + b.alt);
+      pairs.add(a.id + b.id);
     }
     assert.equal(pairs.size, 4);
   }
@@ -248,9 +263,9 @@ t("casting: a host stays 1-3 questions in place, then another one comes", () => 
     const turns = [];
     for (let i = 0; i < 60; i++) {
       const { character, side } = hostFor(test, i), last = turns.at(-1);
-      if (last?.who === character.alt) { assert.strictEqual(side, last.side); last.n++; }
-      else turns.push({ who: character.alt, side, n: 1 });
-      seen.add(character.alt + side);
+      if (last?.who === character.id) { assert.strictEqual(side, last.side); last.n++; }
+      else turns.push({ who: character.id, side, n: 1 });
+      seen.add(character.id + side);
     }
     turns.slice(0, -1).forEach(t => lengths.add(t.n)); // последният може да е прекъснат
   }

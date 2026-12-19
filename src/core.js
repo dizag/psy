@@ -140,12 +140,14 @@ function categoryText(categories, key) {
   const c = Array.isArray(categories) ? categories.find(x => x.id === key) : (categories || {})[key];
   return (c && (c.text || c)) || null;
 }
-export function interpret(test, res) {
+const plainAxis = ({ label, points, text }) => `${label} (${points}): ${text}`;
+/** note е ключ за съобщение, когато няма текст; axisLine оформя реда за един показател. */
+export function interpret(test, res, axisLine = plainAxis) {
   const it = test.interpretation;
   if (!it || it.type === "none_in_source") return { type: "none", text: null };
 
   if (it.type === "codes") {
-    if (!res.code) return { type: "codes", text: null, note: "Кодът още не е готов — попълни всички групи." };
+    if (!res.code) return { type: "codes", text: null, note: "code_incomplete" };
     const t = (it.codes && it.codes[res.code]) || null;
     return { type: "codes", text: t, code: res.code, best: res.code };
   }
@@ -158,9 +160,9 @@ export function interpret(test, res) {
       usedAge = res.age;
     }
     const b = findBand(bands, res.total) || (usedAge ? null : findBand(normBands(it.bands), res.total));
-    if (!b) return { type: "bands", text: null, note: "Няма лента за " + res.total + " т." };
+    if (!b) return { type: "bands", text: null, note: "no_text" };
     let text = b.text || (b.level && it.levels ? it.levels[b.level] : null);
-    if (!text) return { type: "bands", text: null, note: "Лентата няма текст." };
+    if (!text) return { type: "bands", text: null, note: "no_text" };
     if (b.axes && it.axes_text) {
       const top = Object.entries(res.axes).sort((a, c) => c[1] - a[1]).map(([k]) => k);
       for (const ax of top) if (it.axes_text[ax]) { text += "\n\n" + it.axes_text[ax]; break; }
@@ -180,8 +182,8 @@ export function interpret(test, res) {
       const ax = ((test.scoring && test.scoring.axes) || []).find(a => a.id === axId);
       const bands = (it.axes && it.axes[axId]) || it.bands_by_axis || [];
       const b = findBand(bands, pts);
-      if (b) lines.push((ax ? ax.label : axId) + " (" + pts + " т.): " + b.text);
-      else if (it.text) lines.push((ax ? ax.label : axId) + " (" + pts + " т.): " + it.text);
+      const text = b ? b.text : it.text;
+      if (text) lines.push(axisLine({ label: ax ? ax.label : axId, points: pts, text }));
     }
     return { type: "profile_axes", text: lines.join("\n\n") || it.text || null };
   }
@@ -197,7 +199,7 @@ export function pages(test) {
     let cur = null, lastSec = null;
     for (const q of test.questions) {
       const sec = q.section || "";
-      if (!cur || sec !== lastSec) { cur = { kind: "checkgroup", title: sec || "Отбележете вярното", qs: [] }; out.push(cur); lastSec = sec; }
+      if (!cur || sec !== lastSec) { cur = { kind: "checkgroup", title: sec, qs: [] }; out.push(cur); lastSec = sec; }
       cur.qs.push(q);
     }
   } else {

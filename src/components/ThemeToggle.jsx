@@ -1,4 +1,6 @@
 import { useTheme } from '../hooks/useTheme.js';
+import { useText } from '../i18n/useText.js';
+import { IconButton } from './IconButton.jsx';
 import './ThemeToggle.css';
 
 const MOON = <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />;
@@ -10,16 +12,15 @@ const SUN = (
 );
 /** Бутонът показва темата, към която ще премине. */
 const SWITCH_FROM = {
-  light: { to: 'dark', label: 'Тъмна тема', icon: MOON },
-  dark: { to: 'light', label: 'Светла тема', icon: SUN },
+  light: { to: 'dark', label: 'theme.dark', icon: MOON },
+  dark: { to: 'light', label: 'theme.light', icon: SUN },
 };
 
 export function ThemeToggle() {
+  const t = useText();
   const [theme, setTheme] = useTheme();
   const { to, label, icon } = SWITCH_FROM[theme];
   return (
-    <button type="button" className="theme-toggle" aria-label={label} title={label} onClick={() => setTheme(to)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>
-    </button>
+    <IconButton className="theme-toggle" label={t(label)} icon={icon} onClick={() => setTheme(to)} />
   );
 }

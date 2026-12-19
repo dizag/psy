@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
+import { useText } from '../i18n/useText.js';
 import './Choices.css';
 
 function columns(choices) {
@@ -13,6 +14,7 @@ const hotkey = (choice, i) => Number(/^\d/.exec(choice.label)?.[0] ?? i + 1);
 
 /** Бутони за отговор. При picks > 1 изчаква нужния брой и тогава връща масив. */
 export function Choices({ choices, picks, value, onAnswer }) {
+  const t = useText();
   const [marked, setMarked] = useState(() => [value ?? []].flat());
 
   const pick = id => {
@@ -36,7 +38,7 @@ export function Choices({ choices, picks, value, onAnswer }) {
           {!/^\d/.test(c.label) && <kbd>{i + 1}</kbd>}<span>{c.label}</span>
         </button>
       ))}
-      {picks > 1 && <p className="opts-count" aria-live="polite">Избрани {marked.length} от {picks}</p>}
+      {picks > 1 && <p className="opts-count" aria-live="polite">{t('quiz.picked', { count: marked.length, total: picks })}</p>}
     </div>
   );
 }
