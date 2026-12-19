@@ -4,8 +4,14 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef4fa" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10162a" />
+    <meta name="theme-color" content="#eef4fa" />
+    <script>
+      /* Запазената тема се слага преди първото показване, за да не премигва. Виж src/lib/theme.js. */
+      try {
+        const theme = localStorage.getItem('psy-theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch { /* без хранилище важи темата на устройството */ }
+    </script>
     <title>Пси-Тест</title>
   </head>
   <body>

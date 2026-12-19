@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SHOW_BACKDROPS, useTestShow } from '../hooks/useTestShow.js';
 import { TestBanner } from '../components/TestBanner.jsx';
+import { ThemeToggle } from '../components/ThemeToggle.jsx';
 import { Tray } from '../components/Tray.jsx';
 import './Catalog.css';
 
@@ -33,8 +34,11 @@ export function Catalog({ manifest, onPick }) {
     <main className="catalog">
       <TestBanner show={show} onPick={onPick} />
       <h1>Тестове</h1>
-      <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"
-        value={query} onChange={e => setQuery(e.target.value)} />
+      <div className="catalog-bar">
+        <input type="search" aria-label="Търсене по номер или име" placeholder="Номер или име"
+          value={query} onChange={e => setQuery(e.target.value)} />
+        <ThemeToggle />
+      </div>
       <Tray tone={show.cover.backdrop} tones={SHOW_BACKDROPS}>
         {list.length > 0
           ? <ul className="tests">{list.map(m => <TestRow key={m.id} test={m} onPick={onPick} />)}</ul>

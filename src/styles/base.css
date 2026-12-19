@@ -14,6 +14,9 @@
   --font-balloon: 'Balsamiq Sans', 'Rubik Variable', system-ui, sans-serif;
 }
 
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
