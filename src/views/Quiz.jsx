@@ -3,6 +3,7 @@ import { answeredCount } from '../core.js';
 import { hostFor, expressionFor, balloonShapeFor } from '../cast/casting.js';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
 import { choicesOf, lineOf, picksOf } from '../lib/choices.js';
+import { hyphenateLong } from '../lib/hyphenate.js';
 import { Button } from '../components/Button.jsx';
 import { Choices } from '../components/Choices.jsx';
 import { Stage } from '../components/Stage.jsx';
@@ -52,7 +53,7 @@ export function Quiz({ test, run, onExit }) {
 
       <Stage host={hostFor(test.number, index)} beat={index}
         expression={expressionFor(line)} shape={balloonShapeFor(line)}>
-        <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{line}</h1>
+        <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{hyphenateLong(line)}</h1>
         {isCheck && <p className="qhint">{CHECK_HINT}</p>}
       </Stage>
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { score, interpret, maxScore } from '../core.js';
 import { hostFor } from '../cast/casting.js';
 import { chosenLabel, lineOf } from '../lib/choices.js';
+import { hyphenateLong } from '../lib/hyphenate.js';
 import { Button } from '../components/Button.jsx';
 import { Stage } from '../components/Stage.jsx';
 import './Result.css';
@@ -60,7 +61,7 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
         <Button onClick={onRestart}>Отначало</Button>
       </header>
       <Stage host={hostFor(test.number, beat)} shape="shout">
-        <h1>{test.title}</h1>
+        <h1>{hyphenateLong(test.title)}</h1>
         <Headline test={test} res={res} />
       </Stage>
       {ages && (

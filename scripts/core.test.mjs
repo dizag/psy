@@ -5,6 +5,8 @@ import assert from "node:assert";
 import { fileURLToPath } from "node:url";
 import * as core from "../src/core.js";
 import { rotationAt } from "../src/lib/rotation.js";
+import { hostFor } from "../src/cast/casting.js";
+import { hyphenateLong } from "../src/lib/hyphenate.js";
 import { choicesOf, lineOf, picksOf } from "../src/lib/choices.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -173,6 +175,23 @@ t("rotation: stable per test, no repeats in a row, even shares", () => {
     orders.add(run.join(""));
   }
   assert(orders.size > 55);
+});
+
+t("casting: each host appears on both sides, never over 3 in a row on one", () => {
+  const seen = new Set();
+  for (let test = 1; test <= 60; test++) {
+    const run = Array.from({ length: 40 }, (_, i) => hostFor(test, i));
+    assert.strictEqual(run.filter(h => h.side === "left").length, 20);
+    assert.doesNotMatch(run.map(h => h.side[0]).join(""), /l{4}|r{4}/);
+    run.forEach(h => seen.add(h.character.alt + h.side));
+  }
+  assert.strictEqual(seen.size, 6);
+});
+
+t("hyphenate: only long words get soft breaks", () => {
+  const show = s => hyphenateLong(s).replaceAll("\u00AD", "-");
+  assert.strictEqual(show("местопроизшествие, за да"), "мес-топроиз-шествие, за да");
+  assert.strictEqual(show("Кратки думи остават"), "Кратки думи остават");
 });
 
 console.log(fails ? `\n${fails} FAILURES` : "\nall green");

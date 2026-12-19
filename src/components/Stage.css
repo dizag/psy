@@ -1,5 +1,5 @@
-/* Един ред: водещ | балон. Героят е висок колкото рамката (горният ръб на
- * рисунката съвпада с нейния); на тясно тилът излиза извън кадъра вляво. */
+/* Един ред: водещ | балон, или огледално при data-side='right'. Героят е висок колкото рамката (горният ръб на
+ * рисунката съвпада с нейния); на тясно тилът излиза извън кадъра. */
 .stage {
   container-type: inline-size;
 
@@ -10,9 +10,11 @@
     --gap: 26px;
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* балонът не излиза от рамката */
     align-items: end; /* балонът стои най-близо до отговорите под сцената */
     min-height: var(--h);
-    padding: 22px 18px 20px calc(var(--col) + var(--gap));
+    --edge: 18px;
+    padding: 22px var(--edge) 20px calc(var(--col) + var(--gap));
   }
   & .host {
     position: absolute;
@@ -35,8 +37,18 @@
       --col: calc(var(--ratio) * var(--fit));
       --gap: 72px;
       padding-block: 34px;
-      padding-right: 40px;
+      --edge: 40px;
     }
+  }
+
+  &[data-side='right'] {
+    --focus-x: 70%;
+    & .stage-scene {
+      padding-left: var(--edge);
+      padding-right: calc(var(--col) + var(--gap));
+    }
+    & .host { right: auto; left: calc(100% - var(--col)); transform: scaleX(-1); }
+    & .balloon { justify-self: end; }
   }
 }
 
