@@ -76,7 +76,7 @@ for (const m of manifest) {
   const state = await page.evaluate(() => {
     const li = [...document.querySelectorAll('.review li')];
     return {
-      body: document.body.innerText,
+      body: document.body.innerText.replaceAll('\u00AD', ''), // без меките тирета
       score: ((document.querySelector('.bigscore') || {}).textContent || '').trim(),
       un: li.filter(x => x.textContent.includes('няма отговор')).length,
       nItems: li.length
