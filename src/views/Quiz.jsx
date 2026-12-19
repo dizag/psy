@@ -10,7 +10,7 @@ import { Stage } from '../components/Stage.jsx';
 import { Tray } from '../components/Tray.jsx';
 import './Quiz.css';
 
-const CHECK_HINT = 'Отбележи всичко, което се отнася за теб.';
+const CHECK_HINT = 'Отбележете всичко, което се отнася за вас.';
 
 function Checklist({ questions, answers, onToggle }) {
   return (
@@ -56,7 +56,7 @@ export function Quiz({ test, run, onExit }) {
       <Stage host={host} beat={index}
         expression={expressionFor(line)} shape={balloonShapeFor(line)}>
         <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{hyphenateLong(line)}</h1>
-        {isCheck && <p className="qhint">{CHECK_HINT}</p>}
+        {isCheck && <p className="qhint">{test.checklist_prompt ?? CHECK_HINT}</p>}
       </Stage>
 
       <Tray tone={host.backdrop}>

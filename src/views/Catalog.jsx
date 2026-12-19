@@ -42,7 +42,7 @@ export function Catalog({ manifest, onPick }) {
       <Tray tone={show.cover.backdrop} tones={SHOW_BACKDROPS}>
         {list.length > 0
           ? <ul className="tests">{list.map(m => <TestRow key={m.id} test={m} onPick={onPick} />)}</ul>
-          : <p className="catalog-empty">Няма тест с „{query}“. Опитай с друга дума.</p>}
+          : <p className="catalog-empty">Няма тест с „{query}“. Опитайте с друга дума.</p>}
       </Tray>
     </main>
   );
