@@ -6,7 +6,7 @@ import { hyphenateLong } from '../lib/hyphenate.js';
 import { BalloonCloseup } from '../components/BalloonCloseup.jsx';
 import { Button } from '../components/Button.jsx';
 import { Stage } from '../components/Stage.jsx';
-import { TitleBalloon } from '../components/TitleBalloon.jsx';
+import { ThoughtTitle } from '../components/ThoughtTitle.jsx';
 import { Tray } from '../components/Tray.jsx';
 import './Result.css';
 
@@ -69,7 +69,7 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
         <Headline test={test} res={res} />
       </Stage>
       <Tray tone={host.backdrop}>
-        <TitleBalloon side={host.side}>Какво означава</TitleBalloon>
+        <ThoughtTitle side={host.side}>Какво означава</ThoughtTitle>
         {ages && (
           <div className="agepick" role="group" aria-label="Възраст">
             <span>Възраст</span>
