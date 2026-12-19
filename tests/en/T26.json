@@ -1,0 +1,22 @@
+{
+ "title": "Are you selfish?",
+ "instructions": "ANSWER “YES” or “NO”.",
+ "scales.main.options.0.label": "YES",
+ "scales.main.options.1.label": "NO",
+ "questions.0.text": "Do you think everything in this world has a price?",
+ "questions.1.text": "Are you particularly fond of some colour?",
+ "questions.2.text": "Do you laugh at yourself?",
+ "questions.3.text": "Are you liked in company?",
+ "questions.4.text": "Do you always give way in arguments?",
+ "questions.5.text": "Can you hide your failures and illnesses from those around you?",
+ "questions.6.text": "Do you write down what your friends owe you?",
+ "questions.7.text": "Do you like talking loudly?",
+ "questions.8.text": "Do you think you know people well?",
+ "questions.9.text": "Do you think a savings book is a useless thing?",
+ "questions.10.text": "Do you think fate has passed you by?",
+ "questions.11.text": "Are you glad when your enemies fail?",
+ "interpretation.bands.0.text": "If your total is more than 31 points. Let’s not fool ourselves: you are selfish.",
+ "interpretation.bands.1.text": "If your total is from 27 to 31 points. You are a self-centred person and have few friends. Why? There is too little warmth in the way you treat people.",
+ "interpretation.bands.2.text": "If your total is from 20 to 26 points. You are responsive and glad to help others.",
+ "interpretation.bands.3.text": "If your total is less than 20 points. You are a changeable person. Sometimes you behave very selfishly, and often your unselfishness and readiness for self-sacrifice bewilder the people who know you."
+}

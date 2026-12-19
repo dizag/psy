@@ -1,0 +1,21 @@
+{
+ "title": "Êtes-vous bon ?",
+ "instructions": "Il y a toutes sortes de gens... Les uns sont prêts à donner tout ce qu’ils ont au premier venu ; les autres semblent avoir un serpent lové dans leur bourse. À quelle catégorie appartenez-vous ? Êtes-vous toujours bon et attentif envers votre entourage ? Vous trouverez les réponses dans notre test.",
+ "scales.yesno.options.0.label": "OUI",
+ "scales.yesno.options.1.label": "NON",
+ "questions.0.text": "Vous disposez d’argent. Dépenseriez-vous tout ce que vous avez en cadeaux pour vos amis ?",
+ "questions.1.text": "Un ami vous raconte ses déboires. Lui montrerez-vous que cela ne vous intéresse guère ?",
+ "questions.2.text": "Si votre partenaire joue mal aux échecs ou à un autre jeu, le laisserez-vous gagner pour lui faire plaisir ?",
+ "questions.3.text": "Dites-vous souvent des choses agréables aux gens simplement pour leur remonter le moral ?",
+ "questions.4.text": "Aimez-vous les mauvaises plaisanteries ?",
+ "questions.5.text": "Êtes-vous rancunier ?",
+ "questions.6.text": "Pouvez-vous écouter patiemment même ce qui ne vous intéresse absolument pas ?",
+ "questions.7.text": "Savez-vous mettre vos capacités en pratique ?",
+ "questions.8.text": "Abandonnez-vous le jeu quand vous commencez à perdre ?",
+ "questions.9.text": "Si vous êtes sûr d’avoir raison, refusez-vous d’écouter les arguments de votre adversaire ?",
+ "questions.10.text": "Rendez-vous volontiers service ?",
+ "questions.11.text": "Vous moqueriez-vous de quelqu’un pour amuser votre entourage ?",
+ "interpretation.bands.0.text": "Vous êtes aimable, vous plaisez aux autres, vous savez parler avec les gens. Vous avez sûrement beaucoup d’amis. Un conseil : n’essayez jamais d’être en bons termes avec tout le monde. On ne peut pas plaire à tous, et vous n’en tireriez pas grand profit.",
+ "interpretation.bands.1.text": "Votre bonté dépend de la situation. Vous êtes loin d’être bon avec tous. Pour certains, vous êtes prêt à tout, mais pour ceux que vous n’aimez pas, vous fréquenter est plus que désagréable. Il n’y a là rien de mal. Mais vous devriez sans doute essayer de vous conduire de la même façon avec tous, pour ne vexer personne.",
+ "interpretation.bands.2.text": "Vous fréquenter est parfois pénible même pour vos proches. Soyez plus bienveillant et vous aurez plus d’amis. Car l’amitié demande de la bonté..."
+}

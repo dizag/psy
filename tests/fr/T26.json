@@ -1,0 +1,22 @@
+{
+ "title": "Êtes-vous égoïste ?",
+ "instructions": "RÉPONDEZ PAR « OUI » ou « NON ».",
+ "scales.main.options.0.label": "OUI",
+ "scales.main.options.1.label": "NON",
+ "questions.0.text": "Pensez-vous que tout en ce monde a un prix ?",
+ "questions.1.text": "Avez-vous une préférence marquée pour une couleur ?",
+ "questions.2.text": "Vous moquez-vous de vous-même ?",
+ "questions.3.text": "Vous aime-t-on en société ?",
+ "questions.4.text": "Cédez-vous toujours dans les disputes ?",
+ "questions.5.text": "Savez-vous cacher vos échecs et vos maladies à votre entourage ?",
+ "questions.6.text": "Notez-vous les dettes de vos amis ?",
+ "questions.7.text": "Aimez-vous parler fort ?",
+ "questions.8.text": "Pensez-vous bien connaître les gens ?",
+ "questions.9.text": "Pensez-vous qu’un livret d’épargne est un objet inutile ?",
+ "questions.10.text": "Pensez-vous que la chance vous a oublié ?",
+ "questions.11.text": "Vous réjouissez-vous des échecs de vos ennemis ?",
+ "interpretation.bands.0.text": "Si votre total dépasse 31 points. Ne nous mentons pas : vous êtes égoïste.",
+ "interpretation.bands.1.text": "Si votre total est de 27 à 31 points. Vous êtes égocentrique et vous avez peu d’amis. Pourquoi ? Il y a trop peu de chaleur dans vos rapports avec les gens.",
+ "interpretation.bands.2.text": "Si votre total est de 20 à 26 points. Vous êtes serviable et vous aidez volontiers les autres.",
+ "interpretation.bands.3.text": "Si votre total est inférieur à 20 points. Vous êtes une personne changeante. Vous vous comportez parfois de façon très égoïste, et souvent votre désintéressement et votre sens du sacrifice laissent vos connaissances perplexes."
+}

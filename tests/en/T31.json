@@ -1,0 +1,21 @@
+{
+ "title": "Are you a kind person?",
+ "instructions": "There are all sorts of people... Some are ready to give everything they have to the first person they meet; others seem to have a snake coiled up in their purse. Which kind are you? Are you always kind and considerate to those around you? You can find the answers to these questions in our test.",
+ "scales.yesno.options.0.label": "YES",
+ "scales.yesno.options.1.label": "NO",
+ "questions.0.text": "You have some money. Would you spend everything you have on presents for your friends?",
+ "questions.1.text": "A friend is telling you about his misfortunes. Will you show him that you are hardly interested?",
+ "questions.2.text": "If your partner is weak at chess or another game, will you let him win to give him pleasure?",
+ "questions.3.text": "Do you often say nice things to people simply to cheer them up?",
+ "questions.4.text": "Do you like nasty jokes?",
+ "questions.5.text": "Do you bear grudges?",
+ "questions.6.text": "Can you listen patiently even to things that don’t interest you at all?",
+ "questions.7.text": "Are you able to put your abilities to practical use?",
+ "questions.8.text": "Do you quit a game when you start losing?",
+ "questions.9.text": "If you are sure you are right, do you refuse to listen to your opponent’s arguments?",
+ "questions.10.text": "Are you glad to do people favours?",
+ "questions.11.text": "Would you make fun of someone to amuse the people around you?",
+ "interpretation.bands.0.text": "You are kind, others like you, and you know how to get on with people. You probably have many friends. One piece of advice: never try to be on good terms with everyone. You can’t please them all, and it wouldn’t do you much good anyway.",
+ "interpretation.bands.1.text": "Your kindness depends on the situation. You are far from kind to everyone. For some you are ready to do anything, but for those you don’t like, dealing with you is more than unpleasant. There is nothing wrong with that. But perhaps you should try to behave the same way with everyone, so that people don’t take offence.",
+ "interpretation.bands.2.text": "At times dealing with you is an ordeal even for those closest to you. Be more well-meaning and you will have more friends. After all, friendship calls for kindness..."
+}

@@ -1,0 +1,21 @@
+{
+ "title": "Êtes-vous distrait ?",
+ "instructions": "Il y a des gens toujours sur leurs gardes. Impossible de les tromper. D’autres sont rêveurs et distraits, comme s’ils venaient d’une autre planète. Ils se retrouvent souvent dans des situations embarrassantes. Et vous ?",
+ "scales.main.options.0.label": "OUI",
+ "scales.main.options.1.label": "NON",
+ "questions.0.text": "Quand vous jouez, perdez-vous souvent par inattention ?",
+ "questions.1.text": "Vos connaissances vous font-elles souvent marcher ?",
+ "questions.2.text": "Êtes-vous capable de travailler tout en écoutant ce qui se dit autour de vous ?",
+ "questions.3.text": "Avez-vous déjà trouvé de l’argent dans la rue ? Un sac ? Un portefeuille ?",
+ "questions.4.text": "Regardez-vous attentivement avant de traverser la rue ?",
+ "questions.5.text": "Pouvez-vous vous rappeler en détail le film que vous avez vu hier ?",
+ "questions.6.text": "Êtes-vous irrité si l’on vous interrompt ou vous dérange quand vous êtes occupé ?",
+ "questions.7.text": "Vérifiez-vous toujours votre monnaie ?",
+ "questions.8.text": "Vous réveillez-vous facilement ?",
+ "questions.9.text": "Sursautez-vous quand on vous appelle dans la rue ?",
+ "questions.10.text": "Oubliez-vous souvent vos dettes ou l’argent que vous avez prêté ?",
+ "questions.11.text": "La pluie vous surprend-elle souvent sans parapluie ?",
+ "interpretation.bands.0.text": "Vous êtes d’une vigilance et d’une précision rares. On ne peut qu’envier une telle mémoire et une telle attention.",
+ "interpretation.bands.1.text": "Vous êtes assez attentif pour bien vous occuper de vos affaires et ne rien oublier d’important. C’est bien, même si vous êtes en même temps assez distrait et aimez rêver. Heureusement, avec mesure.",
+ "interpretation.bands.2.text": "Vous êtes rêveur et donc extrêmement distrait. Mais cela ne vous empêche pas de vous sentir parfois parfaitement heureux. Beaucoup d’ennuis passent à côté de vous simplement parce que vous ne les remarquez pas. Vous devriez tout de même être un peu plus attentif pour éviter les mauvaises surprises."
+}

@@ -1,0 +1,21 @@
+{
+ "title": "Are you absent-minded?",
+ "instructions": "Some people are always on their guard. There is no way to fool them. Others are dreamy and absent-minded, as if from another planet. They often end up in awkward situations. And you?",
+ "scales.main.options.0.label": "YES",
+ "scales.main.options.1.label": "NO",
+ "questions.0.text": "When you play a game, do you often lose through inattention?",
+ "questions.1.text": "Do people you know often play tricks on you?",
+ "questions.2.text": "Can you work and at the same time listen to what is being said around you?",
+ "questions.3.text": "Have you ever found money in the street? A handbag? A wallet?",
+ "questions.4.text": "Do you look around carefully before crossing the street?",
+ "questions.5.text": "Can you recall in detail the film you watched yesterday?",
+ "questions.6.text": "Does it annoy you to be interrupted or disturbed when you are busy with something?",
+ "questions.7.text": "Do you always check your change?",
+ "questions.8.text": "Do you wake up easily?",
+ "questions.9.text": "Do you start when someone calls out to you in the street?",
+ "questions.10.text": "Do you often forget about your debts, or that you have lent someone money?",
+ "questions.11.text": "Does the rain often catch you without an umbrella?",
+ "interpretation.bands.0.text": "You are exceptionally alert and precise. Such a memory and such vigilance can only be envied.",
+ "interpretation.bands.1.text": "You are attentive enough to take good care of your affairs and not forget anything important. That is good, although at the same time you are rather absent-minded and like to daydream. Fortunately, in moderation.",
+ "interpretation.bands.2.text": "You are a dreamer and therefore extremely absent-minded. But that does not stop you from feeling absolutely happy from time to time. Many troubles pass you by simply because you don’t notice them. Still, you should be a little more attentive to avoid unpleasant surprises."
+}

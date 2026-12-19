@@ -1,366 +1,370 @@
 [
-  {
-    "file": "T14.json",
-    "id": "T14",
-    "title": "Живеете ли в съгласие със себе си?",
-    "number": 14,
-    "pages": [
-      37,
-      38,
-      39
-    ],
-    "count": 15,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T15.json",
-    "id": "T15",
-    "title": "Волеви човек ли сте?",
-    "number": 15,
-    "pages": [
-      39
-    ],
-    "count": 15,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T16.json",
-    "id": "T16",
-    "title": "Обидчив ли сте?",
-    "number": 16,
-    "pages": [
-      40
-    ],
-    "count": 14,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T17.json",
-    "id": "T17",
-    "title": "Степен на напрегнатост",
-    "number": 17,
-    "pages": [
-      41,
-      42
-    ],
-    "count": 32,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "checkbox"
-  },
-  {
-    "file": "T18.json",
-    "id": "T18",
-    "title": "Нервен ли сте?",
-    "number": 18,
-    "pages": [
-      43
-    ],
-    "count": 30,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T19.json",
-    "id": "T19",
-    "title": "Честолюбиви ли сте?",
-    "number": 19,
-    "pages": [
-      44,
-      45,
-      46
-    ],
-    "count": 25,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T20.json",
-    "id": "T20",
-    "title": "Наблюдателни ли сте?",
-    "number": 20,
-    "pages": [
-      47,
-      48
-    ],
-    "count": 15,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T21.json",
-    "id": "T21",
-    "title": "Разсеян човек ли сте?",
-    "number": 21,
-    "pages": [
-      49,
-      50
-    ],
-    "count": 12,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T22.json",
-    "id": "T22",
-    "title": "„Капитан“ или „пасажер“?",
-    "number": 22,
-    "pages": [
-      50,
-      51
-    ],
-    "count": 15,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T23.json",
-    "id": "T23",
-    "title": "Уважават ли Ви?",
-    "number": 23,
-    "pages": [
-      51,
-      52
-    ],
-    "count": 20,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T24.json",
-    "id": "T24",
-    "title": "Определете типа на характера си",
-    "number": 24,
-    "pages": [
-      53,
-      54
-    ],
-    "count": 28,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T25.json",
-    "id": "T25",
-    "title": "Конфликтни ли сте?",
-    "number": 25,
-    "pages": [
-      55,
-      56,
-      57
-    ],
-    "count": 11,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T26.json",
-    "id": "T26",
-    "title": "Егоист ли сте?",
-    "number": 26,
-    "pages": [
-      58
-    ],
-    "count": 12,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": null,
-    "id": "T27",
-    "title": "Тест 27 (липсва)",
-    "number": 27,
-    "pages": [
-      59,
-      60
-    ],
-    "count": 0,
-    "status": "missing",
-    "note": "Страниците 59–60 не са снимани — тестът физически липсва.",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T28.json",
-    "id": "T28",
-    "title": "Скромен човек ли сте?",
-    "number": 28,
-    "pages": [
-      61,
-      62
-    ],
-    "count": 16,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T29.json",
-    "id": "T29",
-    "title": "Чертите на вашия характер: опознайте ги",
-    "number": 29,
-    "pages": [
-      62
-    ],
-    "count": 12,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T30.json",
-    "id": "T30",
-    "title": "Търпим човек ли сте?",
-    "number": 30,
-    "pages": [
-      63,
-      64
-    ],
-    "count": 9,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T31.json",
-    "id": "T31",
-    "title": "Добър човек ли сте?",
-    "number": 31,
-    "pages": [
-      65,
-      66
-    ],
-    "count": 12,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T32.json",
-    "id": "T32",
-    "title": "Взаимоотношенията ви със събеседника",
-    "number": 32,
-    "pages": [
-      67
-    ],
-    "count": 21,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T33.json",
-    "id": "T33",
-    "title": "Какво криете дори от себе си?",
-    "number": 33,
-    "pages": [
-      67,
-      68,
-      69,
-      70,
-      73
-    ],
-    "count": 128,
-    "status": "partial",
-    "playable": false,
-    "note": "Нецялостен в оригинала: липсват стр. 71–72 (октанти I–IV и ключът). Без измислен ключ — тестът се показва само за разглеждане на текста, без резултат.",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T34.json",
-    "id": "T34",
-    "title": "Твоят подарък не ми е скъп",
-    "number": 34,
-    "pages": [
-      73,
-      74,
-      75
-    ],
-    "count": 15,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T35.json",
-    "id": "T35",
-    "title": "Лесно ли можете да бъдете съблазнен?",
-    "number": 35,
-    "pages": [
-      75,
-      76,
-      77,
-      78
-    ],
-    "count": 12,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T36.json",
-    "id": "T36",
-    "title": "Какво ви говорят мимиките и жестовете?",
-    "number": 36,
-    "pages": [
-      78,
-      79,
-      80,
-      81,
-      82
-    ],
-    "count": 20,
-    "status": "ok",
-    "playable": true,
-    "note": "",
-    "answer_mode": "radio"
-  },
-  {
-    "file": "T37.json",
-    "id": "T37",
-    "title": "Мелодията на вашето поведение",
-    "number": 37,
-    "pages": [
-      82
-    ],
-    "count": 5,
-    "status": "partial",
-    "playable": false,
-    "note": "Подреждане на пет фигури. Описанията им не са снимани, затова тестът не се попълва.",
-    "answer_mode": "checkbox"
-  }
+ {
+  "file": "T14.json",
+  "id": "T14",
+  "title": "Живеете ли в съгласие със себе си?",
+  "number": 14,
+  "pages": [
+   37,
+   38,
+   39
+  ],
+  "count": 15,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T15.json",
+  "id": "T15",
+  "title": "Волеви човек ли сте?",
+  "number": 15,
+  "pages": [
+   39
+  ],
+  "count": 15,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T16.json",
+  "id": "T16",
+  "title": "Обидчив ли сте?",
+  "number": 16,
+  "pages": [
+   40
+  ],
+  "count": 14,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T17.json",
+  "id": "T17",
+  "title": "Степен на напрегнатост",
+  "number": 17,
+  "pages": [
+   41,
+   42
+  ],
+  "count": 32,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "checkbox"
+ },
+ {
+  "file": "T18.json",
+  "id": "T18",
+  "title": "Нервен ли сте?",
+  "number": 18,
+  "pages": [
+   43
+  ],
+  "count": 30,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T19.json",
+  "id": "T19",
+  "title": "Честолюбиви ли сте?",
+  "number": 19,
+  "pages": [
+   44,
+   45,
+   46
+  ],
+  "count": 25,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T20.json",
+  "id": "T20",
+  "title": "Наблюдателни ли сте?",
+  "number": 20,
+  "pages": [
+   47,
+   48
+  ],
+  "count": 15,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T21.json",
+  "id": "T21",
+  "title": "Разсеян човек ли сте?",
+  "number": 21,
+  "pages": [
+   49,
+   50
+  ],
+  "count": 12,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T22.json",
+  "id": "T22",
+  "title": "„Капитан“ или „пасажер“?",
+  "number": 22,
+  "pages": [
+   50,
+   51
+  ],
+  "count": 15,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T23.json",
+  "id": "T23",
+  "title": "Уважават ли Ви?",
+  "number": 23,
+  "pages": [
+   51,
+   52
+  ],
+  "count": 20,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T24.json",
+  "id": "T24",
+  "title": "Определете типа на характера си",
+  "number": 24,
+  "pages": [
+   53,
+   54
+  ],
+  "count": 28,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T25.json",
+  "id": "T25",
+  "title": "Конфликтни ли сте?",
+  "number": 25,
+  "pages": [
+   55,
+   56,
+   57
+  ],
+  "count": 11,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T26.json",
+  "id": "T26",
+  "title": "Егоист ли сте?",
+  "number": 26,
+  "pages": [
+   58
+  ],
+  "count": 12,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T27.json",
+  "id": "T27",
+  "title": "Контактна ли сте? (тест за жени)",
+  "number": 27,
+  "pages": [
+   59,
+   60
+  ],
+  "count": 6,
+  "status": "ok",
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T28.json",
+  "id": "T28",
+  "title": "Скромен човек ли сте?",
+  "number": 28,
+  "pages": [
+   61,
+   62
+  ],
+  "count": 16,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T29.json",
+  "id": "T29",
+  "title": "Чертите на вашия характер: опознайте ги",
+  "number": 29,
+  "pages": [
+   62
+  ],
+  "count": 12,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T30.json",
+  "id": "T30",
+  "title": "Търпим човек ли сте?",
+  "number": 30,
+  "pages": [
+   63,
+   64
+  ],
+  "count": 9,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T31.json",
+  "id": "T31",
+  "title": "Добър човек ли сте?",
+  "number": 31,
+  "pages": [
+   65,
+   66
+  ],
+  "count": 12,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T32.json",
+  "id": "T32",
+  "title": "Взаимоотношенията ви със събеседника",
+  "number": 32,
+  "pages": [
+   67
+  ],
+  "count": 21,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T33.json",
+  "id": "T33",
+  "title": "Какво криете дори от себе си?",
+  "number": 33,
+  "pages": [
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73
+  ],
+  "count": 128,
+  "status": "ok",
+  "note": "",
+  "answer_mode": "checkbox"
+ },
+ {
+  "file": "T34.json",
+  "id": "T34",
+  "title": "Твоят подарък не ми е скъп",
+  "number": 34,
+  "pages": [
+   73,
+   74,
+   75
+  ],
+  "count": 15,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T35.json",
+  "id": "T35",
+  "title": "Лесно ли можете да бъдете съблазнен?",
+  "number": 35,
+  "pages": [
+   75,
+   76,
+   77,
+   78
+  ],
+  "count": 12,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T36.json",
+  "id": "T36",
+  "title": "Какво ви говорят мимиките и жестовете?",
+  "number": 36,
+  "pages": [
+   78,
+   79,
+   80,
+   81,
+   82
+  ],
+  "count": 20,
+  "status": "ok",
+  "playable": true,
+  "note": "",
+  "answer_mode": "radio"
+ },
+ {
+  "file": "T37.json",
+  "id": "T37",
+  "title": "Мелодията на вашето поведение",
+  "number": 37,
+  "pages": [
+   82,
+   83,
+   84,
+   85,
+   86
+  ],
+  "count": 1,
+  "status": "ok",
+  "note": "",
+  "answer_mode": "ranking"
+ }
 ]
