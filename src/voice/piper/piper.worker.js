@@ -42,11 +42,11 @@ async function load({ models, first: wanted, ...shared }) {
   await ready;
 }
 
-async function speak({ id, text, voice: { model, ...how } }) {
+async function speak({ id, text, model, speaker, pitch, slowness }) {
   const voice = await voices[model];
   for (const sentence of sentencesOf(text)) {
     if (!waiting.has(id)) break;
-    const { samples, rate } = await voice.say(sentence, how);
+    const { samples, rate } = await voice.say(sentence, { speaker, pitch, slowness });
     postMessage({ type: 'chunk', id, wav: samples, sr: rate }, [samples.buffer]);
     await new Promise(resolve => { setTimeout(resolve); }); // да стигне и „откажи“
   }

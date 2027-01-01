@@ -4,7 +4,7 @@ import { Clip } from './clip.js';
 export class Synthesizer {
   #worker = null; #voices = {}; #clips = new Map(); #last = 0;
 
-  /** voices: как нишката нарича всеки от гласовете на водещите; first е този, който ще трябва пръв. */
+  /** voices: какво се праща на нишката за всеки от гласовете на водещите; first е този, който ще трябва пръв. */
   load({ createWorker, model, voices, first, onProgress }) {
     this.#voices = voices;
     return new Promise((resolve, reject) => {
@@ -30,7 +30,7 @@ export class Synthesizer {
   make(text, voice) {
     const id = ++this.#last, clip = new Clip();
     this.#clips.set(id, clip);
-    this.#worker.postMessage({ type: 'synth', id, text, voice: this.#voices[voice], speed: 1, useStress: true, noLex: false });
+    this.#worker.postMessage({ type: 'synth', id, text, speed: 1, useStress: true, noLex: false, ...this.#voices[voice] });
     return { clip, cancel: () => this.#worker?.postMessage({ type: 'cancel', id }) };
   }
 
