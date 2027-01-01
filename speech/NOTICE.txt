@@ -1,0 +1,12 @@
+Voice and speech recognition files
+
+*-voice: Piper voices (https://github.com/rhasspy/piper), int8 by k2-fsa/sherpa-onnx
+  en_US-ljspeech-medium, LJ Speech dataset, public domain
+  fr_FR-siwis-medium, SIWIS French Speech Synthesis Database, CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/), Honnet, Lazaridis, Garner, Yamagishi, 2017
+espeak-ng.js, *-espeak: eSpeak NG, GPL-3.0-or-later
+  source: https://github.com/echogarden-project/espeak-ng-emscripten and https://github.com/espeak-ng/espeak-ng
+  *-espeak contain unmodified parts of espeak-ng.data
+tinyasr, *-ears: TinyASR by Telegram, Apache-2.0
+  https://github.com/dkaraush/tinyasr, https://huggingface.co/TelegramMessenger/TinyASR
+speech-detector: Silero VAD, MIT, https://github.com/snakers4/silero-vad
