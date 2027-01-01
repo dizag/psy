@@ -40,7 +40,6 @@ export const vocabulary = {
 export const lines = {
   places: ['Premièrement', 'Deuxièmement', 'Troisièmement', 'Quatrièmement', 'Cinquièmement', 'Sixièmement'],
   counts: ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'],
-  acknowledgements: ['Bien.', 'Je vois.', 'C’est noté.', 'Merci.', 'Bien, continuons.'],
   shortWords: 4,
   quote: '« {name} »',
   or: '{names} ou {last}',

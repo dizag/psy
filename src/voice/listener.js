@@ -1,10 +1,11 @@
 const TIMING = { silenceMs: 9000, longestMs: 20000 };
 
 /** Порт „слушане“: hear() чака една реплика. Микрофонът се отваря при първото слушане
- *  и остава отворен до rest(), но звукът се подава само докато се чака отговор. */
+ *  и остава отворен до rest(), но звукът се подава само докато се чака отговор.
+ *  Може да се слуша и преди load() да е готово: тогава първо се изчаква. */
 export class Listener {
   #engine; #createMicrophone; #timing;
-  #microphone = null; #turn = null; #flushing = 0; #loading = null;
+  #microphone = null; #turn = null; #flushing = 0; #loading = null; #ready = false; #waiting = new Set();
 
   constructor({ engine, createMicrophone, timing = TIMING }) {
     this.#engine = engine; this.#createMicrophone = createMicrophone; this.#timing = timing;
@@ -31,10 +32,17 @@ export class Listener {
     });
   }
 
-  /** Казаното като текст; празно, ако човекът мълчи или слушането е отказано. */
-  async hear({ signal, onPartial = () => {} }) {
+  /** Казаното като текст; празно, ако човекът мълчи или слушането е отказано.
+   *  onPreparing: още не може да чува; onListening: вече слуша. */
+  async hear({ signal, onPreparing = () => {}, onListening = () => {}, onPartial = () => {} }) {
+    if (!this.#ready) {
+      onPreparing();
+      await this.#untilReady(signal);
+    }
+    if (signal.aborted) return '';
     await this.open();
     if (signal.aborted) return '';
+    onListening();
     return new Promise((resolve, reject) => {
       const close = settle => value => {
         if (this.#turn !== turn) return;
@@ -66,9 +74,21 @@ export class Listener {
     this.#engine.dispose();
   }
 
+  #untilReady(signal) {
+    return new Promise(resolve => {
+      this.#waiting.add(resolve);
+      signal.addEventListener('abort', () => { this.#waiting.delete(resolve); resolve(); }, { once: true });
+    });
+  }
+
   #on = {
     progress: ({ loadedBytes }) => this.#loading?.onProgress(loadedBytes),
-    ready: () => { this.#loading?.resolve(); this.#loading = null; },
+    ready: () => {
+      this.#ready = true;
+      this.#loading?.resolve(); this.#loading = null;
+      for (const resolve of this.#waiting) resolve();
+      this.#waiting.clear();
+    },
     finished: () => { this.#flushing--; },
     speaking: ({ speaking }) => {
       if (!this.#current) return;

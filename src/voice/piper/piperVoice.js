@@ -10,14 +10,17 @@ export class PiperVoice {
     this.#ids = phonemes.ids; this.#rate = phonemes.rate;
   }
 
-  /** pitch под 1 дава по-нисък глас със същата бързина. */
-  async say(parts, pitch = 1) {
+  /** speaker: номерът на говорещия при модел с няколко; pitch под 1 – по-нисък глас със същата бързина;
+   *  slowness над 1 – по-бавно. */
+  async say(parts, { speaker, pitch = 1, slowness = 1 } = {}) {
     const ids = this.#idsOf(parts.map(({ words, mark }) => this.#phonemize(words) + mark).join(' '));
     const { Tensor } = this.#ort;
+    const who = speaker === undefined ? {} : { sid: new Tensor('int64', BigInt64Array.of(BigInt(speaker)), [1]) };
     const made = await this.#session.run({
+      ...who,
       input: new Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
       input_lengths: new Tensor('int64', BigInt64Array.of(BigInt(ids.length)), [1]),
-      scales: new Tensor('float32', Float32Array.of(NOISE, pitch, NOISE_WIDTH), [3]),
+      scales: new Tensor('float32', Float32Array.of(NOISE, pitch * slowness, NOISE_WIDTH), [3]),
     });
     const sound = Object.values(made)[0].data, rate = Math.round(this.#rate * pitch);
     const samples = new Float32Array(sound.length + Math.round(PAUSE_SECONDS * rate));

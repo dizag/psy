@@ -1,5 +1,4 @@
 import { createEmitter } from '../lib/emitter.js';
-import { sharedProgress } from './sharedProgress.js';
 import { Listener } from './listener.js';
 import { Player } from './player.js';
 import { sourceFor } from './sources/index.js';
@@ -10,11 +9,11 @@ const KEEP_MS = 120000; // толкова остават моделите в п�
 const RECOGNITION = {
   partials: true, silenceSeconds: 0.7, threshold: 0.3, shortestSeconds: 0.1, // чува и едно „да“
 };
-const SHARES = { voice: 0.35, hearing: 0.65 }; // дяловете в общото сваляне
 
 /** Разговорът е едно нещо за цялата страница: модели, микрофон и състоянието им.
- *  status: off → loading → on → off. */
-let state = { status: 'off', progress: 0, error: null };
+ *  status: off → loading → on → off. Гласът е малък и се сваля пръв: щом е готов, разговорът започва,
+ *  а разпознаването идва след него. progress е напредъкът на гласа, hearing – на разпознаването (0–1). */
+let state = { status: 'off', progress: 0, hearing: 0, error: null };
 let parts = null, entering = null, leaving = 0;
 const { notify, subscribe } = createEmitter();
 
@@ -29,39 +28,47 @@ function dispose() {
   parts = null;
 }
 
-async function build(source, language, player) {
+/** Готово е, когато може да се говори. voice е гласът, който ще трябва пръв. */
+async function build(source, language, voice, player) {
   const made = parts = { language, speaker: null, listener: null };
+  const report = change => { if (parts === made) set(change); };
   const synthesizer = new Synthesizer();
   made.speaker = new Speaker({ synthesizer, player });
+  const speech = synthesizer.load({ ...source.speech, first: voice, onProgress: progress => report({ progress }) });
+  speech.catch(() => {}); // грешката се посреща долу, дори да дойде преди слушането
   const { engine, createMicrophone, bytes } = await source.loadRecognition(RECOGNITION);
   if (parts !== made) return;
   const listener = made.listener = new Listener({ engine, createMicrophone });
-  await listener.open(); // първо разрешението: отказът да се разбере преди свалянето
+  const opened = listener.open(); // пита за микрофона веднага, докато гласът се сваля
+  const refused = opened.then(() => new Promise(() => {})); // не чака разрешението, само отказа
+  await Promise.race([speech, refused]);
   if (parts !== made) return;
-  const report = sharedProgress(SHARES, progress => { if (parts === made) set({ progress }); });
-  await Promise.all([
-    synthesizer.load({ ...source.speech, onProgress: f => report('voice', f) }),
-    listener.load(loaded => report('hearing', loaded / bytes)),
-  ]);
+  opened.then(() => listener.load(loaded => report({ hearing: loaded / bytes })))
+    .then(() => report({ hearing: 1 }))
+    .catch(error => {
+      if (parts !== made) return;
+      if (state.status === 'off') dispose(); // никой не чака; следващия път започва отначало
+      else failRoom(error);
+    });
 }
 
 export const currentRoom = () => state;
 export const roomParts = () => parts;
 export const subscribeRoom = subscribe;
 
-/** Вика се след натискане: иначе браузърът не пуска звук. */
-export async function enterRoom(language) {
+/** Вика се след натискане: иначе браузърът не пуска звук. voice е гласът на първата реплика. */
+export async function enterRoom(language, voice) {
   if (state.status === 'loading' || state.status === 'on') return;
   clearTimeout(leaving);
   if (parts && parts.language !== language) dispose(); // моделите са за друг език
   const turn = entering = {};
-  set({ status: 'loading', progress: 0, error: null });
+  set({ status: 'loading', progress: 0, error: null, ...(!parts && { hearing: 0 }) });
   try {
     if (parts) await parts.listener.open();
     else {
       const player = new Player();
       player.open().catch(() => {}); // ако още не може, звукът тръгва с първата реплика
-      await build(sourceFor(language), language, player);
+      await build(sourceFor(language), language, voice, player);
     }
     if (entering === turn) set({ status: 'on' });
   } catch (error) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { balloonShapeFor } from '../cast/casting.js';
+import { balloonShapeFor, hostFor, voiceFor } from '../cast/casting.js';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
 import { useText } from '../i18n/useText.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
@@ -7,7 +7,7 @@ import { progressOf } from '../lib/quizProgress.js';
 import { Stage } from '../components/Stage.jsx';
 import { Tray } from '../components/Tray.jsx';
 import { levelDuring } from '../voice/level.js';
-import { useHost } from '../voice/useHost.js';
+import { useRoom } from '../voice/useRoom.js';
 import { useTalk } from '../voice/useTalk.js';
 import { AnswerArea } from './AnswerArea.jsx';
 import { QuizHead } from './QuizHead.jsx';
@@ -19,13 +19,14 @@ import './Quiz.css';
 export function Quiz({ test, run, onExit }) {
   const t = useText();
   const { page, index, answers } = run;
-  const { spoken, host } = useHost(test.number, index);
-  const talk = useTalk({ test, run, active: spoken, voice: host.character.voice });
+  const spoken = useRoom().status === 'on';
+  const talk = useTalk({ test, run, active: spoken, voiceAt: beat => voiceFor(test.number, beat) });
   const isCheck = page.kind === 'checkgroup';
   const byPage = isCheck && !spoken;
   const oneByOne = isCheck && spoken; // твърденията от списъка едно по едно
   const line = byPage ? page.title || t('quiz.check_title') : talk.turn.text;
   const beat = spoken ? talk.beat : index;
+  const host = hostFor(test.number, beat);
   const back = oneByOne ? talk.back : run.back;
   const heading = useRef(null);
 
@@ -49,7 +50,7 @@ export function Quiz({ test, run, onExit }) {
           ? <StatementChoices turn={talk.turn} answers={answers} draft={talk.chosen} onAnswer={talk.answer} />
           : <AnswerArea test={test} page={page} run={run} draft={talk.chosen} />}
       </Tray>
-      <VoiceControls talk={talk} canTap />
+      <VoiceControls talk={talk} voice={host.character.voice} canTap />
 
       {test.instructions && (
         <details className="quiz-help"><summary>{t('quiz.help')}</summary><p>{test.instructions}</p></details>

@@ -5,30 +5,48 @@ import { createPhonemizer } from './phonemizer.js';
 import { PiperVoice } from './piperVoice.js';
 import { sentencesOf } from './sentences.js';
 
-let voice = null, pitches = {}, queue = Promise.resolve();
+const voices = {}; // име на модел → обещание за гласа му
+let queue = Promise.resolve();
 const waiting = new Set();
 
-async function load({ runtimeUrl, espeakUrl, espeakVoice, espeakData, phonemes, voice: model }) {
-  const files = [espeakData, phonemes, model], total = files.reduce((sum, f) => sum + f.bytes, 0);
-  let loaded = 0;
-  const onBytes = count => postMessage({ type: 'status', frac: (loaded += count) / total });
-  const [ort, espeak, data, table, weights] = await Promise.all([
-    import(/* @vite-ignore */ `${runtimeUrl}ort.wasm.min.mjs`), import(/* @vite-ignore */ espeakUrl),
-    ...files.map(file => readPacked(file, onBytes)),
+/** Общото за всички гласове: програмата за модели и произношението. */
+async function loadBase({ runtimeUrl, espeakUrl, espeakVoice, espeakData }, onBytes) {
+  const [ort, espeak, data] = await Promise.all([
+    import(/* @vite-ignore */ `${runtimeUrl}ort.wasm.min.mjs`), import(/* @vite-ignore */ espeakUrl), readPacked(espeakData, onBytes),
   ]);
   ort.env.wasm.wasmPaths = runtimeUrl;
   ort.env.wasm.numThreads = 1;
-  const [session, phonemize] = await Promise.all([
-    ort.InferenceSession.create(weights),
-    createPhonemizer({ createEspeak: espeak.default, data, parts: espeakData.parts, voice: espeakVoice }),
-  ]);
-  return new PiperVoice({ ort, session, phonemize, phonemes: JSON.parse(new TextDecoder().decode(table)) });
+  return { ort, phonemize: await createPhonemizer({ createEspeak: espeak.default, data, parts: espeakData.parts, voice: espeakVoice }) };
 }
 
-async function speak({ id, text, voice: who }) {
+async function loadVoice({ phonemes, weights }, base, onBytes) {
+  const files = await Promise.all([phonemes, weights].map(file => readPacked(file, onBytes)));
+  const { ort, phonemize } = await base;
+  return new PiperVoice({
+    ort, phonemize, session: await ort.InferenceSession.create(files[1]), phonemes: JSON.parse(new TextDecoder().decode(files[0])),
+  });
+}
+
+/** Готов е още с модела на първия глас; другите идват след него, без да го бавят. */
+async function load({ models, first: wanted, ...shared }) {
+  const first = models.find(m => m.name === wanted.model), others = models.filter(m => m !== first);
+  const total = [shared.espeakData, first.phonemes, first.weights].reduce((sum, f) => sum + f.bytes, 0);
+  let loaded = 0;
+  const onBytes = count => postMessage({ type: 'status', frac: (loaded += count) / total });
+  const base = loadBase(shared, onBytes);
+  const ready = voices[first.name] = loadVoice(first, base, onBytes);
+  for (const model of others) {
+    voices[model.name] = ready.then(() => loadVoice(model, base));
+    voices[model.name].catch(() => {}); // грешката стига до репликата, която има нужда от този глас
+  }
+  await ready;
+}
+
+async function speak({ id, text, voice: { model, ...how } }) {
+  const voice = await voices[model];
   for (const sentence of sentencesOf(text)) {
     if (!waiting.has(id)) break;
-    const { samples, rate } = await voice.say(sentence, pitches[who]);
+    const { samples, rate } = await voice.say(sentence, how);
     postMessage({ type: 'chunk', id, wav: samples, sr: rate }, [samples.buffer]);
     await new Promise(resolve => { setTimeout(resolve); }); // да стигне и „откажи“
   }
@@ -37,9 +55,8 @@ async function speak({ id, text, voice: who }) {
 }
 
 const handlers = {
-  async init({ pitches: given, ...files }) {
-    pitches = given;
-    voice = await load(files);
+  async init(files) {
+    await load(files);
     postMessage({ type: 'ready' });
   },
   synth(request) {

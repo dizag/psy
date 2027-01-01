@@ -53,7 +53,6 @@ export const vocabulary = {
 export const lines = {
   places: ['Първо', 'Второ', 'Трето', 'Четвърто', 'Пето', 'Шесто'],
   counts: ['', 'един', 'два', 'три', 'четири', 'пет', 'шест'],
-  acknowledgements: ['Добре.', 'Разбирам.', 'Ясно.', 'Благодаря.', 'Добре, продължаваме.'],
   shortWords: 3,
   quote: '„{name}“',
   or: '{names} или {last}',

@@ -20,14 +20,24 @@ function Invitation({ error, onStart }) {
   );
 }
 
+/** Колко е свалено и какво може да се прави дотогава. */
+function Progress({ value, label, canTap }) {
+  const t = useText();
+  return (
+    <>
+      {canTap && <p className="voice-heard">{t('voice.meanwhile')}</p>}
+      <progress value={value} max={1} aria-label={label} />
+    </>
+  );
+}
+
 function Loading({ progress, canTap, onStop }) {
   const t = useText();
   return (
     <section className="voice-bar" data-state="loading">
       <div className="voice-status">
         <p>{t('voice.loading')}</p>
-        {canTap && <p className="voice-heard">{t('voice.meanwhile')}</p>}
-        <progress value={progress} max={1} aria-label={t('voice.loading')} />
+        <Progress value={progress} label={t('voice.loading')} canTap={canTap} />
       </div>
       <Button onClick={onStop}>{t('voice.without')}</Button>
     </section>
@@ -35,7 +45,7 @@ function Loading({ progress, canTap, onStop }) {
 }
 
 /** Лентата на разговора: покана, подготовка или какво прави водещият в момента. */
-export function VoiceBar({ status, progress, error, canTap, activity, heard, onStart, onStop, onRepeat }) {
+export function VoiceBar({ status, progress, hearing, error, canTap, activity, heard, onStart, onStop, onRepeat }) {
   const t = useText();
   if (status === 'off') return <Invitation error={error} onStart={onStart} />;
   if (status === 'loading') return <Loading canTap={canTap} progress={progress} onStop={onStop} />;
@@ -45,6 +55,7 @@ export function VoiceBar({ status, progress, error, canTap, activity, heard, onS
       <div className="voice-status">
         <p>{t(`voice.${activity}`)}</p>
         {heard && <p className="voice-heard">{heard}</p>}
+        {activity === 'preparing' && <Progress value={hearing} label={t('voice.preparing')} canTap={canTap} />}
       </div>
       {activity === 'waiting'
         ? <Button onClick={onRepeat}>{t('voice.resume')}</Button>

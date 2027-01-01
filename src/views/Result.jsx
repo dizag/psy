@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { hostFor } from '../cast/casting.js';
 import { score, interpret } from '../core.js';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { useText } from '../i18n/useText.js';
@@ -12,7 +13,6 @@ import { ThoughtTitle } from '../components/ThoughtTitle.jsx';
 import { Tray } from '../components/Tray.jsx';
 import { levelDuring } from '../voice/level.js';
 import { phrasebookFor } from '../voice/phrasebook.js';
-import { useHost } from '../voice/useHost.js';
 import { useReading } from '../voice/useReading.js';
 import { useRoom } from '../voice/useRoom.js';
 import { Headline } from './Headline.jsx';
@@ -29,9 +29,9 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
   const res = score(test, answers);
   const meaning = interpret(test, { ...res, age }, axis => t('result.axis', axis));
   const text = meaning.text || t(`result.${meaning.note ?? 'no_text'}`);
-  const { spoken, host } = useHost(test.number, beat);
-  const talk = useReading({ active: spoken, text: phrasebookFor(language).script.closing(text), voice: host.character.voice });
-  const talking = useRoom().status !== 'off';
+  const host = hostFor(test.number, beat);
+  const { status } = useRoom();
+  const talk = useReading({ active: status === 'on', text: phrasebookFor(language).script.closing(text), voice: host.character.voice });
   return (
     <main className="result">
       <header className="result-head">
@@ -50,7 +50,7 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
         </BalloonCloseup>
         <Review test={test} answers={answers} points={res.perQuestion} />
       </Tray>
-      {talking && <VoiceControls talk={talk} />}
+      {status !== 'off' && <VoiceControls talk={talk} voice={host.character.voice} />}
     </main>
   );
 }

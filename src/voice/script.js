@@ -9,7 +9,7 @@ const isScale = choices => choices.every(c => /^\d/.test(c.label));
 const nameOf = label => label.split(/[/,]/)[0].trim().replace(/\s*[;:.]$/, '').toLowerCase();
 
 export function createScript(lines) {
-  const { places, counts, acknowledgements } = lines;
+  const { places, counts } = lines;
   /** Кратки отговори („Да“, „Не съм съгласен“), които не се четат след всеки въпрос. */
   const isShort = choices => choices.every(c => c.label.split('/')[0].trim().split(' ').length <= lines.shortWords);
 
@@ -38,7 +38,6 @@ export function createScript(lines) {
       return own ? `${sentence(text.replace(/\s*:$/, '.'))} ${options(choices)}` : sentence(text);
     },
     greeting: () => lines.greeting,
-    acknowledge: beat => acknowledgements[beat % acknowledgements.length],
     goingBack: () => lines.goingBack,
     silence: turn => fill(lines.silence, { how: howTo(turn.choices, turn.picks) }),
     unclear: turn => fill(lines.unclear, { how: howTo(turn.choices, turn.picks) }),

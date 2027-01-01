@@ -9,6 +9,7 @@ export const talkbg = {
   speech: {
     createWorker: () => new Worker(TALKBG + 'js/worker.js', { type: 'module' }),
     model: { threads: 1, model: 'small', tts: 'bgmtts2q' },
+    voices: { young_woman: 'woman3', woman: 'woman2', man: 'man2' },
   },
   loadRecognition: settings => openRecognition(settings, {
     kind: 'sherpa', files: BULGARIAN.map(hearingFile), hotwords: HOTWORDS.join('\n'), hotwordsScore: 1.5,

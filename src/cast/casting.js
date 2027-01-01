@@ -19,19 +19,8 @@ export const hostFor = (testNumber, index) => {
   };
 };
 
-/** Кой води целия разговор на глас: един човек от началото до края, първият за теста с глас. */
-export function talkingHostFor(testNumber) {
-  for (let i = 0; i < SPEAKER_CYCLE; i++) {
-    const host = hostFor(testNumber, i);
-    if (host.character.voice) return host;
-  }
-  const spare = HOSTS.find(h => h.character.voice);
-  return { ...spare, side: SIDES[0] };
-}
-
-/** Водещият според начина на попълване. */
-export const leadFor = (testNumber, index, spoken) => (
-  spoken ? talkingHostFor(testNumber) : hostFor(testNumber, index));
+/** С чий глас се задава въпросът. */
+export const voiceFor = (testNumber, index) => hostFor(testNumber, index).character.voice;
 
 /** Кой стои на едно от двете места: сменя се на всяка втора стъпка. */
 const turnAt = (step, offset) => wrap(Math.floor((step + offset) / 2), 2);

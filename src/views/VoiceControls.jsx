@@ -8,11 +8,11 @@ import { useRoom } from '../voice/useRoom.js';
 const stop = () => { setVoiceWanted(false); leaveRoom(); };
 
 /** Свързва лентата с разговора. talk = {activity, heard, repeat} от екрана.
- *  canTap: на екрана има отговори за натискане. Включването и спирането са и избор за следващите тестове. */
-export function VoiceControls({ talk, canTap = false }) {
+ *  voice: с чий глас ще продължи. canTap: на екрана има отговори за натискане. Включването и спирането са и избор за следващите тестове. */
+export function VoiceControls({ talk, voice, canTap = false }) {
   const room = useRoom();
   const [language] = useLanguage();
   if (!isSpoken(language)) return null;
   return <VoiceBar {...room} canTap={canTap} activity={talk.activity} heard={talk.heard}
-    onStart={() => { setVoiceWanted(true); enterRoom(language); }} onStop={stop} onRepeat={talk.repeat} />;
+    onStart={() => { setVoiceWanted(true); enterRoom(language, voice); }} onStop={stop} onRepeat={talk.repeat} />;
 }

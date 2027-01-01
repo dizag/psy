@@ -6,8 +6,8 @@ import { turnsOf } from './turns.js';
 import { useInterview } from './useInterview.js';
 
 /** Въпросите на глас: твърденията от списък се задават едно по едно.
- *  turn е въпросът, beat – поредният му номер в теста. */
-export function useTalk({ test, run, active, voice }) {
+ *  turn е въпросът, beat – поредният му номер в теста; voiceAt(beat) казва с чий глас е. */
+export function useTalk({ test, run, active, voiceAt }) {
   const t = useText();
   const [language] = useLanguage();
   const { page, pages, index } = run;
@@ -32,7 +32,7 @@ export function useTalk({ test, run, active, voice }) {
     return true;
   };
   const view = useInterview({
-    active, turn, beat, voice, phrases: phrasebookFor(language),
+    active, turn, voice: voiceAt(beat), nextVoice: voiceAt(beat + 1), phrases: phrasebookFor(language),
     next: turns[item + 1] ?? (following && turnsOf(test, following, yesNo)[0]),
     onAnswer: answer, onBack: back,
   });

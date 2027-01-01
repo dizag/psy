@@ -1,7 +1,7 @@
 // scripts/build_speech.mjs — прави public/speech/ (гласове и разпознаване за английски и френски)
 // и списъка с размерите им src/voice/sources/own.files.json.
 // Стартиране: node scripts/build_speech.mjs <гласове> <espeak> <tinyasr> <onnxruntime>
-//   гласове:     разархивираните vits-piper-en_US-ljspeech-medium-int8 и vits-piper-fr_FR-siwis-medium-int8
+//   гласове:     разархивираните vits-piper-<име>-int8 за всички имена по-долу
 //                от https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
 //   espeak:      пакетът @echogarden/espeak-ng-emscripten
 //   tinyasr:     tinyasr.wasm от https://github.com/dkaraush/tinyasr и en-ru-uk.tzf.gz, fr-de.tzf.gz, vad.onnx.gz
@@ -23,9 +23,18 @@ const LIST = new URL('../src/voice/sources/own.files.json', import.meta.url);
 /** Свалят се и от „Тралала“: onnxruntime, програмата и моделът за отделяне на речта (компресирани). */
 const BORROWED_BYTES = 3.0e6 + 4.4e6 + 0.64e6;
 
+/** models: гласовете на водещите (src/voice/sources/own.js); първият се сваля пръв.
+ *  leadIn: готовото начало за разпознаването; неговият глас не се чува и не се сваля. */
 const LANGUAGES = {
-  en: { voice: 'en_US-ljspeech-medium', data: ['en_dict', 'lang/gmw/en'], ears: 'en-ru-uk', leadIn: 'My answer is:', pause: 0.05 },
-  fr: { voice: 'fr_FR-siwis-medium', data: ['fr_dict', 'lang/roa/fr', 'en_dict', 'lang/gmw/en'] /* и за английските думи във френски текст */, ears: 'fr-de', leadIn: 'Je vais vous répondre en un mot :', pause: 0.25 },
+  en: {
+    models: { all: 'en_US-libritts_r-medium' }, data: ['en_dict', 'lang/gmw/en', 'lang/gmw/en-US'], ears: 'en-ru-uk',
+    leadIn: { voice: 'en_US-ljspeech-medium', text: 'My answer is:', pause: 0.05 },
+  },
+  fr: {
+    models: { woman: 'fr_FR-siwis-medium', man: 'fr_FR-upmc-medium' },
+    data: ['fr_dict', 'lang/roa/fr', 'en_dict', 'lang/gmw/en'], // и за английските думи във френски текст
+    ears: 'fr-de', leadIn: { voice: 'fr_FR-siwis-medium', text: 'Je vais vous répondre en un mot :', pause: 0.25 },
+  },
 };
 const ALWAYS = ['phontab', 'phonindex', 'phondata', 'intonations'];
 
@@ -84,40 +93,53 @@ const list = {
     detector: put('speech-detector', 'bin', read(TINY, 'vad.onnx.gz')),
   },
 };
-for (const [language, { voice, data: names, ears, leadIn, pause }] of Object.entries(LANGUAGES)) {
-  const dir = `${VOICES}/vits-piper-${voice}-int8`;
-  const weights = read(dir, `${voice}.onnx`), config = JSON.parse(read(dir, `${voice}.onnx.json`));
-  const espeakVoice = config.espeak.voice; // с това произношение е обучен гласът
-  const phonemes = { ids: config.phoneme_id_map, rate: config.audio.sample_rate };
+function pieces(voice) {
+  const path = `${VOICES}/vits-piper-${voice}-int8/${voice}.onnx`, config = JSON.parse(read(`${path}.json`));
+  return {
+    weights: read(path), espeakVoice: config.espeak.voice, // с това произношение е обучен гласът
+    phonemes: { ids: config.phoneme_id_map, rate: config.audio.sample_rate },
+  };
+}
+for (const [language, { models, data: names, ears, leadIn }] of Object.entries(LANGUAGES)) {
   const { parts, data } = espeakPart([...ALWAYS, ...names]);
 
-  const phonemize = await createPhonemizer({ createEspeak, data, parts, voice: espeakVoice });
-  const speaker = new PiperVoice({ ort, session: await ort.InferenceSession.create(weights), phonemes, phonemize });
-  const { samples, rate } = await speaker.say(sentencesOf(leadIn)[0]);
+  const opening = pieces(leadIn.voice);
+  const phonemize = await createPhonemizer({ createEspeak, data, parts, voice: opening.espeakVoice });
+  const speaker = new PiperVoice({ ort, session: await ort.InferenceSession.create(opening.weights), phonemes: opening.phonemes, phonemize });
+  const { samples, rate } = await speaker.say(sentencesOf(leadIn.text)[0]);
 
+  const voices = Object.entries(models).map(([name, voice]) => ({ name, ...pieces(voice) }));
+  const [{ espeakVoice }] = voices;
+  if (voices.some(v => v.espeakVoice !== espeakVoice)) throw new Error(`${language}: гласовете са с различно произношение`);
   const model = read(TINY, `${ears}.tzf.gz`);
   gunzipSync(model); // цял ли е
   const own = {
     espeakVoice,
-    voice: pack(`${language}-voice`, weights),
-    phonemes: pack(`${language}-phonemes`, Buffer.from(JSON.stringify(phonemes))),
     espeakData: { ...pack(`${language}-espeak`, data), parts },
+    models: voices.map(({ name, weights, phonemes }) => ({
+      name,
+      phonemes: pack(`${language}-${name}-phonemes`, Buffer.from(JSON.stringify(phonemes))),
+      weights: pack(`${language}-${name}-voice`, weights),
+    })),
     ears: put(`${language}-ears`, 'bin', model),
     leadIn: {
-      ...pack(`${language}-lead-in`, Buffer.concat([Buffer.from(toInt16At(trimmed(samples), rate, 16000).buffer), Buffer.alloc(pause * 16000 * 2)])),
-      lastWord: wordsOf(leadIn).at(-1),
+      ...pack(`${language}-lead-in`, Buffer.concat([Buffer.from(toInt16At(trimmed(samples), rate, 16000).buffer), Buffer.alloc(leadIn.pause * 16000 * 2)])),
+      lastWord: wordsOf(leadIn.text).at(-1),
     },
   };
-  const bytes = [...Object.values(list.shared), ...Object.values(own)].reduce((sum, f) => sum + (f.bytes ?? 0), BORROWED_BYTES);
-  list[language] = { ...own, downloadMb: Math.ceil(bytes / 1e6) };
+  const files = [...Object.values(list.shared), own.espeakData, own.ears, own.leadIn, ...own.models.flatMap(m => [m.phonemes, m.weights])];
+  list[language] = { ...own, downloadMb: Math.ceil(files.reduce((sum, f) => sum + f.bytes, BORROWED_BYTES) / 1e6) };
 }
 fs.writeFileSync(LIST, JSON.stringify(list, null, 1) + '\n');
 fs.writeFileSync(new URL('NOTICE.txt', OUT), `Voice and speech recognition files
 
 *-voice: Piper voices (https://github.com/rhasspy/piper), int8 by k2-fsa/sherpa-onnx
-  en_US-ljspeech-medium, LJ Speech dataset, public domain
+  en_US-libritts_r-medium, LibriTTS-R, CC BY 4.0, Koizumi et al., 2023, https://www.openslr.org/141/
   fr_FR-siwis-medium, SIWIS French Speech Synthesis Database, CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/), Honnet, Lazaridis, Garner, Yamagishi, 2017
+  fr_FR-upmc-medium, upmc-pierre-data and upmc-jessica-data, CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/), UPMC / MaryTTS, https://github.com/marytts/upmc-pierre-data
+*-lead-in: spoken by the Piper voices en_US-ljspeech-medium (public domain) and fr_FR-siwis-medium
 espeak-ng.js, *-espeak: eSpeak NG, GPL-3.0-or-later
   source: https://github.com/echogarden-project/espeak-ng-emscripten and https://github.com/espeak-ng/espeak-ng
   *-espeak contain unmodified parts of espeak-ng.data

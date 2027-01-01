@@ -7,6 +7,9 @@ import { phrasebookFor } from '../src/voice/phrasebook.js';
 import { sentencesOf } from '../src/voice/piper/sentences.js';
 import { LeadIn } from '../src/voice/recognizers/leadIn.js';
 import { once, withSecondTry } from '../src/voice/recognizers/secondTry.js';
+import { Listener } from '../src/voice/listener.js';
+import { HOSTS } from '../src/cast/cast.js';
+import { sourceFor } from '../src/voice/sources/index.js';
 import { choicesOf, picksOf } from '../src/lib/choices.js';
 
 let fails = 0;
@@ -80,7 +83,7 @@ function scene(replies) {
   return {
     said, seen, phrases: phrasebookFor('bg'),
     speaker: { say: async text => { said.push(text); } },
-    listener: { hear: async () => replies.shift() ?? '' },
+    listener: { hear: async ({ onListening }) => { onListening(); return replies.shift() ?? ''; } },
     voice: 'woman', show: s => seen.push(s), signal: new AbortController().signal,
   };
 }
@@ -105,6 +108,32 @@ await t('разговор: фигурите на два пъти, последн
   const r = await ask({ ...s, turn: at('T37') });
   assert.equal(r.ids.length, 5);
   assert.equal(s.said[1], 'Още три.');
+});
+await t('всеки водещ има свой глас на всеки език', () => {
+  const ids = HOSTS.map(({ character }) => character.voice);
+  for (const language of ['bg', 'en', 'fr']) {
+    const { voices } = sourceFor(language).speech;
+    assert.equal(new Set(ids.map(id => JSON.stringify(voices[id] ?? assert.fail(`${language} ${id}`)))).size, HOSTS.length);
+  }
+});
+await t('слушане: чака модела, после слуша', async () => {
+  const engine = { load() {}, accept() {}, finish() { this.onEvent({ type: 'finished' }); }, dispose() {} }, seen = [];
+  const listener = new Listener({ engine, createMicrophone: () => ({ start: async () => {}, stop: async () => {} }) });
+  const loaded = listener.load(() => {}), signal = new AbortController().signal;
+  const heard = listener.hear({ signal, onPreparing: () => seen.push('preparing'), onListening: () => seen.push('listening') });
+  await new Promise(resolve => { setTimeout(resolve, 20); });
+  assert.deepEqual(seen, ['preparing']);
+  engine.onEvent({ type: 'ready' });
+  await loaded; await new Promise(resolve => { setTimeout(resolve, 20); });
+  engine.onEvent({ type: 'phrase', text: 'да' });
+  assert.equal(await heard, 'да');
+  assert.deepEqual(seen, ['preparing', 'listening']);
+});
+await t('слушане: отказ, докато моделът се сваля', async () => {
+  const listener = new Listener({ engine: { load() {}, dispose() {} }, createMicrophone: () => assert.fail('микрофон') });
+  const control = new AbortController(), heard = listener.hear({ signal: control.signal });
+  control.abort();
+  assert.equal(await heard, '');
 });
 await t('репликите: указание и изреждане', () => {
   const say = turn => script.howTo(turn.choices, turn.picks);

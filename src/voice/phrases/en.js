@@ -38,7 +38,6 @@ export const vocabulary = {
 export const lines = {
   places: ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'],
   counts: ['', 'one', 'two', 'three', 'four', 'five', 'six'],
-  acknowledgements: ['All right.', 'I see.', 'Got it.', 'Thank you.', 'Good, let’s go on.'],
   shortWords: 3,
   quote: '“{name}”',
   or: '{names} or {last}',

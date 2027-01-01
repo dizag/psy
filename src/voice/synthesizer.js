@@ -2,9 +2,11 @@ import { Clip } from './clip.js';
 
 /** Текст → Clip. Работи в отделна нишка и не знае нищо за пускането на звука. */
 export class Synthesizer {
-  #worker = null; #clips = new Map(); #last = 0;
+  #worker = null; #voices = {}; #clips = new Map(); #last = 0;
 
-  load({ createWorker, model, onProgress }) {
+  /** voices: как нишката нарича всеки от гласовете на водещите; first е този, който ще трябва пръв. */
+  load({ createWorker, model, voices, first, onProgress }) {
+    this.#voices = voices;
     return new Promise((resolve, reject) => {
       const worker = this.#worker = createWorker();
       const fail = message => {
@@ -20,7 +22,7 @@ export class Synthesizer {
         else if (data.type === 'error' && !data.id) { if (data.where !== 'stress') fail(data.msg); }
         else this.#deliver(data);
       };
-      worker.postMessage({ type: 'init', ...model });
+      worker.postMessage({ type: 'init', ...model, first: voices[first] });
     });
   }
 
@@ -28,7 +30,7 @@ export class Synthesizer {
   make(text, voice) {
     const id = ++this.#last, clip = new Clip();
     this.#clips.set(id, clip);
-    this.#worker.postMessage({ type: 'synth', id, text, voice, speed: 1, useStress: true, noLex: false });
+    this.#worker.postMessage({ type: 'synth', id, text, voice: this.#voices[voice], speed: 1, useStress: true, noLex: false });
     return { clip, cancel: () => this.#worker?.postMessage({ type: 'cancel', id }) };
   }
 

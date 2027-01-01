@@ -2,6 +2,7 @@
 // отговори, изговорени от друг синтезиран глас.
 // Стартиране при пуснат preview: TEST=18 REPLIES='да|не|#1' SHOTS=папка node scripts/voice_e2e.mjs [baseUrl]
 // LANGUAGE_ID=en REPLIES='yes|no' VOICE=Daniel: отговорите се изговарят с гласовете на macOS (say).
+// SLOW=8000: моделите за разпознаване идват с толкова милисекунди закъснение; разговорът трябва да започне преди тях.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -70,9 +71,11 @@ await page.addInitScript(([language, rate]) => {
   };
 }, [LANGUAGE_ID, RATE]);
 
+const SLOW = Number(process.env.SLOW ?? 0);
+if (SLOW) await browser.route(/\/hearing\/|-ears\./, async route => { await new Promise(done => { setTimeout(done, SLOW); }); await route.continue(); });
 await page.goto(BASE);
 const spoken = [...new Set(replies)].filter(text => text && !text.startsWith('#'));
-if (LANGUAGE_ID === 'bg') await page.evaluate(([texts, voice]) => window.person.learn(texts, voice), [spoken, VOICE]);
+if (LANGUAGE_ID === 'bg' && spoken.length) await page.evaluate(([texts, voice]) => window.person.learn(texts, voice), [spoken, VOICE]);
 else await page.evaluate(wavs => { window.person.wavs = wavs; }, recorded(spoken));
 await page.locator('.test-row', { has: page.locator('.tnum', { hasText: new RegExp(`^${TEST}$`) }) }).click();
 const shot = name => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` });
@@ -85,7 +88,7 @@ const state = () => page.evaluate(() => {
   const text = s => document.querySelector(s)?.textContent.replaceAll('\u00AD', '') ?? '';
   return {
     done: Boolean(document.querySelector('.result')), activity: document.querySelector('.voice-bar')?.dataset.state,
-    question: text('.qtext'), heard: text('.voice-heard'), picked: text('.opt[aria-pressed=true]'), mouth: document.querySelector('.host-figure')?.dataset.mouth,
+    question: text('.qtext'), host: `${document.querySelector('.host-still')?.src.split('/').pop().replace('.webp', '')} ${document.querySelector('.stage')?.dataset.side ?? ''}`, heard: text('.voice-heard'), picked: text('.opt[aria-pressed=true]'), mouth: document.querySelector('.host-figure')?.dataset.mouth,
   };
 });
 let last = '', turn = 0, since = Date.now(), moves = 0, mouth, heard = '', picked = '';
@@ -97,13 +100,14 @@ while (turn <= LIMIT && Date.now() - began < 900000) {
   picked = s.activity === 'thinking' ? s.picked : '';
   if (s.activity !== last) {
     const ms = Date.now() - since; since = Date.now(); last = s.activity;
+    if (s.activity === 'preparing') { console.log(`    чака слушането от ${((since - began) / 1000).toFixed(1)} s`); await shot(`${turn}-preparing`); }
     if (s.activity === 'speaking') await shot(`${turn}-speaking`);
     if (s.done) { console.log(`    чуто „${heard}“`); break; }
     if (s.activity === 'listening') {
       const reply = replies[turn++ % replies.length];
       if (turn > 1) console.log(`    чуто „${heard}“`);
       heard = '';
-      console.log(`${turn}. [говори ${ms} ms, уста ${moves}] ${s.question.slice(0, 60)} ← „${reply}“`);
+      console.log(`${turn}. [говори ${ms} ms, уста ${moves}, ${s.host}] ${s.question.slice(0, 60)} ← „${reply}“`);
       moves = 0;
       if (reply.startsWith('#')) await page.locator('.tray .opt').nth(reply.slice(1) - 1).click(); // #2: натиска втория отговор
       else if (reply) await page.evaluate(text => window.person.say(text), reply);

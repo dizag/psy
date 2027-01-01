@@ -1,7 +1,8 @@
 /* Данни за водещите. Всички рисунки гледат надясно и са с прозрачен фон
  * (scripts/build_cast.py). mouth = устата като дял от ширината/височината;
- * балонът сочи към нея. Кадърът talk е същата поза с отворена уста; който го има,
- * може да води разговор на глас, с гласа voice.
+ * балонът сочи към нея. Всеки водещ има кадър talk, същата поза с отворена уста
+ * (scripts/build_talk.mjs), и глас voice, който отговаря на пола и вида му;
+ * кой точно е той, решава всеки език (src/voice/sources).
  * Описанията са в езиковия файл под cast.<id>. */
 
 const blondeWoman = {
@@ -9,14 +10,14 @@ const blondeWoman = {
   width: 615, height: 1100,
   mouth: { x: 0.9, y: 0.75 },
   frames: { calm: 'smile_woman', worried: 'worried_woman', talk: 'worried_woman' }, // еднакъв кадър, различна уста
-  voice: 'woman',
+  voice: 'young_woman',
 };
 const bandanaWoman = {
   id: 'bandana_woman',
   width: 815, height: 1100,
   mouth: { x: 0.94, y: 0.58 },
   frames: { calm: 'calm_woman', talk: 'calm_woman_talk' },
-  voice: 'woman2',
+  voice: 'woman',
 };
 
 const blondMan = {
@@ -30,7 +31,8 @@ const humphMan = {
   id: 'humph_man',
   width: 889, height: 1100,
   mouth: { x: 0.87, y: 0.665 },
-  frames: { calm: 'humph_man' },
+  frames: { calm: 'humph_man', talk: 'humph_man_talk' },
+  voice: 'man',
 };
 
 /** Героите на заглавната картинка. Русият мъж не води тестове. */

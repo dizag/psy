@@ -22,8 +22,12 @@ export async function ask({ turn, phrases: { script, matchReply }, opening = '',
   while (!signal.aborted) {
     await say(line);
     if (signal.aborted) break;
-    show({ activity: 'listening', heard: '' });
-    const heard = await listener.hear({ signal, onPartial: text => show({ heard: text }) });
+    const heard = await listener.hear({
+      signal,
+      onPreparing: () => show({ activity: 'preparing', heard: '' }),
+      onListening: () => show({ activity: 'listening', heard: '' }),
+      onPartial: text => show({ heard: text }),
+    });
     if (signal.aborted) break;
     show({ activity: 'thinking', heard });
     const reply = heard ? matchReply(heard, turn.choices, turn.picks) : { kind: 'silence' };
