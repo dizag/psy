@@ -4,7 +4,7 @@ import { createMicrophoneFactory, DICTATION, part, TALKBG } from './shared.js';
 
 /** Български: гласът и разпознаването на „Тралала“; версиите на моделите се взимат направо от там. */
 export const talkbg = {
-  downloadMb: 125, // първия път, закръглено
+  downloadMb: 92, // първия път, закръглено
   speech: {
     createWorker: () => new Worker(TALKBG + 'js/worker.js', { type: 'module' }),
     model: { threads: 1, model: 'small', tts: 'bgmtts2q' },
