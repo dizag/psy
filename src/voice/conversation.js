@@ -1,6 +1,4 @@
 /* Един въпрос като разговор: казва го, слуша, разбира, пита пак. Говоренето и слушането са портове. */
-import { matchReply } from './matchReply.js';
-import * as script from './script.js';
 
 const TRIES = 3; // толкова пъти пита, преди да изчака човека
 
@@ -11,10 +9,10 @@ function collect(chosen, ids, { choices, picks }) {
   return picks === choices.length && rest.length === 1 ? [...all, rest[0].id] : all;
 }
 
-/** turn: {text, choices, picks}; opening: какво да каже преди въпроса.
+/** turn: {text, choices, picks}; phrases: {script, matchReply} на езика; opening: какво да каже преди въпроса.
  *  show({activity, heard, chosen}) описва какво става.
  *  → {kind: 'answer', ids} · {kind: 'command', name: 'back' | 'stop'} · {kind: 'waiting'} · null при отказ */
-export async function ask({ turn, opening = '', voice, speaker, listener, signal, show }) {
+export async function ask({ turn, phrases: { script, matchReply }, opening = '', voice, speaker, listener, signal, show }) {
   const say = async text => {
     show({ activity: 'speaking' });
     await speaker.say(text, voice, signal);

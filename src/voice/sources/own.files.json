@@ -1,0 +1,126 @@
+{
+ "shared": {
+  "espeak": {
+   "name": "espeak-ng.3502d997.js",
+   "bytes": 841996
+  },
+  "ears": {
+   "name": "tinyasr.dd952b56.bin",
+   "bytes": 300735
+  },
+  "detector": {
+   "name": "speech-detector.4f4fd094.bin",
+   "bytes": 1936861
+  }
+ },
+ "en": {
+  "espeakVoice": "en",
+  "voice": {
+   "name": "en-voice.ebf37a50.bin",
+   "bytes": 13310105
+  },
+  "phonemes": {
+   "name": "en-phonemes.0a7bb2e8.bin",
+   "bytes": 694
+  },
+  "espeakData": {
+   "name": "en-espeak.afa0d2de.bin",
+   "bytes": 443840,
+   "parts": [
+    [
+     13382043,
+     58652
+    ],
+    [
+     13338727,
+     43316
+    ],
+    [
+     12783987,
+     554740
+    ],
+    [
+     10656006,
+     2312
+    ],
+    [
+     3314089,
+     167064
+    ],
+    [
+     11219513,
+     140
+    ]
+   ]
+  },
+  "ears": {
+   "name": "en-ears.5215d4e6.bin",
+   "bytes": 33400935
+  },
+  "leadIn": {
+   "name": "en-lead-in.df073f0d.bin",
+   "bytes": 28219,
+   "lastWord": "is"
+  },
+  "downloadMb": 59
+ },
+ "fr": {
+  "espeakVoice": "fr",
+  "voice": {
+   "name": "fr-voice.c08d8faf.bin",
+   "bytes": 13089190
+  },
+  "phonemes": {
+   "name": "fr-phonemes.b7ed8194.bin",
+   "bytes": 663
+  },
+  "espeakData": {
+   "name": "fr-espeak.7c093605.bin",
+   "bytes": 476488,
+   "parts": [
+    [
+     13382043,
+     58652
+    ],
+    [
+     13338727,
+     43316
+    ],
+    [
+     12783987,
+     554740
+    ],
+    [
+     10656006,
+     2312
+    ],
+    [
+     9634639,
+     63727
+    ],
+    [
+     11226096,
+     79
+    ],
+    [
+     3314089,
+     167064
+    ],
+    [
+     11219513,
+     140
+    ]
+   ]
+  },
+  "ears": {
+   "name": "fr-ears.bad82450.bin",
+   "bytes": 32274593
+  },
+  "leadIn": {
+   "name": "fr-lead-in.a3a5b2c8.bin",
+   "bytes": 40481,
+   "lastWord": "mot"
+  },
+  "downloadMb": 58
+ }
+}

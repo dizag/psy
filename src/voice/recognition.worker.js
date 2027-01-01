@@ -1,23 +1,24 @@
-/* Нишката на разпознаването: сглобява частите на „Тралала“ с разделянето за кратки отговори.
- * Обикновен worker, защото програмата за разпознаване се зарежда с importScripts. */
+/* Нишката на разпознаването: сглобява частите на „Тралала“ с разделянето за кратки отговори
+ * и с разпознаването за езика. Обикновен worker, защото програмата на „Тралала“ се зарежда с importScripts. */
+import { RECOGNIZERS } from './recognizers/index.js';
 import { ShortPhraseSegmenter } from './shortPhraseSegmenter.js';
 
 let pipeline = null;
 
 const handlers = {
-  async load({ baseUrl, files, segmenter, settings }) {
+  async load({ baseUrl, segmenter, recognizer, settings }) {
     const part = name => import(/* @vite-ignore */ `${baseUrl}speech/${name}.js`);
-    const [{ FileLoader }, { startSherpa, withFiles }, { SherpaRecognizer }, { SpeechPipeline }] = await Promise.all(
-      ['file-loader', 'sherpa-runtime', 'sherpa-recognizer', 'speech-pipeline'].map(part));
-    const loader = new FileLoader(baseUrl);
+    const [{ FileLoader }, { startSherpa, withFiles }, { SpeechPipeline }] = await Promise.all(
+      ['file-loader', 'sherpa-runtime', 'speech-pipeline'].map(part));
     let loadedBytes = 0;
-    const read = file => loader.read(file, count => postMessage({ type: 'progress', loadedBytes: loadedBytes += count }));
-    const [module, modelBytes, ...loaded] = await Promise.all([
-      startSherpa(baseUrl), read(segmenter),
-      ...files.map(async file => ({ path: file.path, bytes: await read(file) })),
+    const onBytes = count => postMessage({ type: 'progress', loadedBytes: loadedBytes += count });
+    const loader = new FileLoader(baseUrl), starting = startSherpa(baseUrl);
+    const [module, modelBytes, ready] = await Promise.all([
+      starting, loader.read(segmenter, onBytes),
+      RECOGNIZERS[recognizer.kind](recognizer, { baseUrl, module: starting, loader, onBytes }),
     ]);
     pipeline = new SpeechPipeline({
-      recognizer: new SherpaRecognizer(module, loaded, settings),
+      recognizer: ready,
       segmenter: new ShortPhraseSegmenter({ module, withFiles, modelBytes, ...settings }),
       partials: settings.partials,
       emit: event => postMessage(event),

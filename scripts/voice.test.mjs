@@ -1,9 +1,12 @@
 // Разбиране на казаното и разговорът за един въпрос (node scripts/voice.test.mjs)
 import assert from 'node:assert';
 import fs from 'node:fs';
-import { matchReply } from '../src/voice/matchReply.js';
+import { withTexts } from '../src/i18n/withTexts.js';
 import { ask } from '../src/voice/conversation.js';
-import * as script from '../src/voice/script.js';
+import { phrasebookFor } from '../src/voice/phrasebook.js';
+import { sentencesOf } from '../src/voice/piper/sentences.js';
+import { LeadIn } from '../src/voice/recognizers/leadIn.js';
+import { once, withSecondTry } from '../src/voice/recognizers/secondTry.js';
 import { choicesOf, picksOf } from '../src/lib/choices.js';
 
 let fails = 0;
@@ -11,13 +14,16 @@ const t = async (name, fn) => {
   try { await fn(); console.log('  ok  ' + name); }
   catch (e) { fails++; console.log('FAIL  ' + name + '\n      ' + e.message); }
 };
-const load = id => JSON.parse(fs.readFileSync(new URL(`../public/tests/${id}.json`, import.meta.url)));
-const at = (id, qid) => {
-  const test = load(id), q = qid ? test.questions.find(x => x.id === qid) : test.questions[0];
+const read = path => JSON.parse(fs.readFileSync(new URL(`../public/tests/${path}.json`, import.meta.url)));
+const load = (id, language = 'bg') => (language === 'bg' ? read(id) : withTexts(read(id), read(`${language}/${id}`)));
+const IDS = fs.readdirSync(new URL('../public/tests/', import.meta.url)).filter(n => /^T\d+\.json$/.test(n)).map(n => n.slice(0, -5));
+const at = (id, qid, language) => {
+  const test = load(id, language), q = qid ? test.questions.find(x => x.id === qid) : test.questions[0];
   return { text: q.text, choices: choicesOf(test, q), picks: test.answer_mode === 'ranking' ? 5 : picksOf(q) };
 };
 /** Очаква номера на отговора (от 0), молба или null за „не разбрах“. */
-const hears = (turn, pairs) => {
+const { script, matchReply } = phrasebookFor('bg');
+const hears = (turn, pairs, { matchReply } = phrasebookFor('bg')) => {
   for (const [said, want] of pairs) {
     const r = matchReply(said, turn.choices, turn.picks);
     const got = r.kind === 'answer' ? r.ids.map(id => turn.choices.findIndex(c => c.id === id)) : r.kind === 'command' ? r.name : null;
@@ -55,8 +61,8 @@ await t('подреждане на фигури', () => hears(at('T37'), [
   ['кръг триъгълник квадрат', [3, 1, 0]], ['правоъгълника', [2]], ['зигзаг', [4]], ['квадрата и кръга', [0, 3]],
 ]));
 await t('всеки отговор от всеки тест се познава по номера си', () => {
-  for (const f of fs.readdirSync(new URL('../public/tests/', import.meta.url)).filter(n => /^T\d+\.json$/.test(n))) {
-    const test = load(f.slice(0, -5));
+  for (const f of IDS) {
+    const test = load(f);
     if (test.answer_mode !== 'radio') continue;
     for (const q of test.questions) {
       const choices = choicesOf(test, q), picks = picksOf(q);
@@ -72,7 +78,7 @@ await t('всеки отговор от всеки тест се познава 
 function scene(replies) {
   const said = [], seen = [];
   return {
-    said, seen,
+    said, seen, phrases: phrasebookFor('bg'),
     speaker: { say: async text => { said.push(text); } },
     listener: { hear: async () => replies.shift() ?? '' },
     voice: 'woman', show: s => seen.push(s), signal: new AbortController().signal,
@@ -106,6 +112,98 @@ await t('репликите: указание и изреждане', () => {
   assert.match(say(at('T32')), /от едно до четири/);
   assert.match(script.question(at('T20')), /Първо: .*Второ: .*Трето: /);
   assert.ok(!script.question(at('T18')).includes('Първо'));
+});
+
+/** Един и същ набор за другите езици: [тест, въпрос, [казано, очаквано]…]. */
+const ABROAD = {
+  en: {
+    places: ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the sixth'],
+    how: [['T14', /^Answer with “yes”, “i don’t know” or “no”\.$/i], ['T32', /from one to four/], ['T20', /the first, the second/]],
+    hears: [
+      ['T18', [['Yes.', 0], ['no...', 1], ['Yeah, sure.', 0], ['Of course not.', 1], ['I think so', 0], ["I don't think so.", 1], ['not really', 1], ['no, never', 1],
+        ['Stop.', 'stop'], ['Repeat.', 'repeat'], ["I didn't hear you.", 'repeat'], ['Go back.', 'back'], ['yes no', null], ['pizza', null], ['', null], ['know', 1]]],
+      ['T14', [["I don't know.", 1], ['I don’t know', 1], ['not sure', 1], ['sometimes', 1], ['it depends', 1], ['no', 2], ["No, I don't.", 2]]],
+      ['T16', [["I don't know", 1], ['it varies', 1], ['yes', 0]]],
+      ['T19', [['agree', 0], ['I agree.', 0], ['Partly agree.', 1], ['partly', 1], ['disagree', 2], ["I don't agree.", 2], ['yes', 0], ['no', 2], ['often', 0], ['never', 2]]],
+      ['T34', [['often', 0], ['sometimes', 1], ['never', 2], ['from time to time', 1], ['not often', 1], ['no never', 2]]],
+      ['T32', [['one', 0], ['Two.', 1], ['3.', 2], ['number four', 3], ['too', 1], ['most', 3], ['least', 0]]],
+      ['T20', [['The first one.', 0], ['second', 1], ['the last one', 2], ['b', 1], ['the second one is closest to me', 1], ['at first I love pizza and wine', null]]],
+      ['T37', [['circle triangle square', [3, 1, 0]], ['rectangle', [2]], ['the zigzag', [4]], ['the square and the circle', [0, 3]]]],
+    ],
+  },
+  fr: {
+    places: ['le premier', 'la deuxième', 'la troisième', 'le quatrième', 'la cinquième', 'le sixième'],
+    how: [['T14', /^Répondez par « oui », « je ne sais pas » ou « non »\.$/], ['T32', /de un à quatre/], ['T20', /la première, la deuxième/]],
+    hears: [
+      ['T18', [['Oui.', 0], ['Non...', 1], ['Bien sûr.', 0], ['Bien sûr que non.', 1], ['Pas du tout.', 1], ['Je pense que oui', 0], ['non, jamais', 1], ['nom', 1],
+        ['Stop.', 'stop'], ['Répétez.', 'repeat'], ["Je n'ai pas entendu.", 'repeat'], ['Retour.', 'back'], ['Revenir en arrière', 'back'], ['oui non', null], ['pizza', null]]],
+      ['T14', [['Je ne sais pas.', 1], ['Je sais pas', 1], ['Ça dépend.', 1], ['parfois', 1], ['oui et non', 1], ['non', 2], ['je ne suis pas sûre', 1]]],
+      ['T16', [['Je ne sais pas', 1], ['cela dépend', 1], ['oui', 0]]],
+      ['T19', [["D'accord.", 0], ['D’accord', 0], ["Je suis d'accord.", 0], ["En partie d'accord.", 1], ['en partie', 1], ["Pas d'accord.", 2], ["Je ne suis pas d'accord.", 2], ['oui', 0], ['non', 2], ['souvent', 0]]],
+      ['T34', [['souvent', 0], ['parfois', 1], ['Jamais.', 2], ['de temps en temps', 1], ['pas souvent', 1], ['non jamais', 2]]],
+      ['T32', [['un', 0], ['Deux.', 1], ['3.', 2], ['numéro quatre', 3], ['hein', 0], ['le plus', 3], ['le moins', 0]]],
+      ['T20', [['La première.', 0], ['deuxième', 1], ['la dernière', 2], ['b', 1], ['la deuxième me correspond le mieux', 1]]],
+      ['T37', [['cercle triangle carré', [3, 1, 0]], ['rectangle', [2]], ['le zigzag', [4]], ['le carré et le cercle', [0, 3]]]],
+    ],
+  },
+};
+for (const [language, { places, how, hears: cases }] of Object.entries(ABROAD)) {
+  const book = phrasebookFor(language);
+  for (const [id, pairs] of cases) await t(`${language} ${id}`, () => hears(at(id, null, language), pairs, book));
+  await t(`${language}: всеки отговор се познава по номера и по текста си`, () => {
+    for (const id of IDS) {
+      const test = load(id, language);
+      if (test.answer_mode !== 'radio') continue;
+      for (const q of test.questions) {
+        const choices = choicesOf(test, q), picks = picksOf(q);
+        choices.forEach((c, i) => {
+          assert.deepEqual(book.matchReply(places[i], choices, picks).ids, [c.id], `${id} ${q.id} ${places[i]}`);
+          if (picks === 1) assert.deepEqual(book.matchReply(c.label, choices, 1).ids, [c.id], `${id} ${q.id}: „${c.label}“`);
+        });
+      }
+    }
+  });
+  await t(`${language}: общите скали се казват като на български`, () => {
+    for (const id of IDS) {
+      const { answer_mode: mode, questions } = load(id);
+      if (mode === 'checkbox') continue;
+      for (const { id: qid, options } of questions) {
+        if (options) continue; // собствените отговори са с различна дължина в превода
+        const own = lang => phrasebookFor(lang).script.kindOf(at(id, qid, lang)).startsWith('own');
+        assert.equal(own(language), own('bg'), `${id} ${qid}`);
+      }
+    }
+  });
+  await t(`${language}: указанието`, () => {
+    for (const [id, want] of how) { const turn = at(id, null, language); assert.match(book.script.howTo(turn.choices, turn.picks), want); }
+  });
+  await t(`${language}: никъде не остава празно място`, () => {
+    for (const turn of ['T14', 'T20', 'T32', 'T37'].map(id => at(id, null, language))) {
+      const all = [book.script.question(turn), book.script.silence(turn), book.script.unclear(turn), book.script.more(3), book.script.closing('x')].join(' ');
+      assert.doesNotMatch(all, /[{}]|undefined/);
+    }
+  });
+}
+
+await t('изреченията за гласа Piper', () => {
+  const plain = text => sentencesOf(text).map(parts => parts.map(({ words, mark }) => words + mark).join(' '));
+  assert.deepEqual(plain('Bonjour ! Un, deux : trois. « Oui » ou « non »…'), ['Bonjour!', 'Un, deux: trois.', 'Oui ou non.'].map(s => s.replace('Oui ou non', 'Oui   ou   non')));
+  assert.deepEqual(plain('Really?! Yes\nNo'), ['Really?', 'Yes.', 'No.']);
+  assert.deepEqual(plain(' ... '), []);
+});
+await t('готовото начало се маха от чутото', () => {
+  const lead = new LeadIn(new Float32Array(16000), 16000, 'is');
+  assert.equal(lead.before(new Float32Array(8000)).length, 16000 + 8000 + 8000);
+  assert.deepEqual(lead.strip([{ text: 'is:', start: 0.7, end: 1 }, { text: 'No.', start: 1.1, end: 1.4 }]).map(w => w.text), ['No.']);
+  assert.deepEqual(lead.strip([{ text: 'is.', start: 1, end: 1.2 }, { text: 'No.', start: 1.3, end: 1.6 }]).map(w => w.text), ['No.']);
+});
+await t('втори опит само при нечута кратка реплика', () => {
+  const heard = [], hears = answers => withSecondTry({ recognize: sound => { heard.push(sound.length); return answers.shift(); } }, 16000);
+  assert.equal(hears(['', 'Deux. Deux.']).recognize(new Float32Array(8000)), 'deux');
+  assert.equal(hears(['Oui.']).recognize(new Float32Array(8000)), 'Oui.');
+  assert.equal(hears(['']).recognize(new Float32Array(48000)), '');
+  assert.deepEqual(heard, [8000, 16000, 8000, 48000]);
+  assert.equal(once('Je ne sais pas.'), 'Je ne sais pas.');
 });
 
 console.log(fails ? `${fails} FAILED` : 'ALL OK');

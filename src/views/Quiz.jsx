@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { answeredCount } from '../core.js';
 import { hostFor, talkingHostFor, balloonShapeFor } from '../cast/casting.js';
+import { useLanguage } from '../hooks/useLanguage.js';
 import { useQuizKeys } from '../hooks/useQuizKeys.js';
 import { useText } from '../i18n/useText.js';
 import { choicesOf, picksOf } from '../lib/choices.js';
@@ -14,6 +15,7 @@ import { Ranking } from '../components/Ranking.jsx';
 import { Stage } from '../components/Stage.jsx';
 import { Tray } from '../components/Tray.jsx';
 import { voiceLevel } from '../voice/level.js';
+import { phrasebookFor } from '../voice/phrasebook.js';
 import { turnsOf } from '../voice/turns.js';
 import { useInterview } from '../voice/useInterview.js';
 import { useRoom } from '../voice/useRoom.js';
@@ -53,6 +55,7 @@ function AnswerArea({ test, page, run, draft }) {
 /** Въпросите на глас: твърденията от списък се задават едно по едно. */
 function useTalk({ test, run, active, voice }) {
   const t = useText();
+  const [language] = useLanguage();
   const { page, pages, index } = run;
   const [place, setPlace] = useState({ index, item: 0 });
   const item = place.index === index ? place.item : 0;
@@ -76,7 +79,7 @@ function useTalk({ test, run, active, voice }) {
     return true;
   };
   const view = useInterview({
-    active, turn, beat, voice,
+    active, turn, beat, voice, phrases: phrasebookFor(language),
     next: turns[item + 1] ?? (following && turnsOf(test, following, yesNo)[0]),
     onAnswer: answer, onBack: back,
   });

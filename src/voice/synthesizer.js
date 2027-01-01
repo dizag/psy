@@ -4,9 +4,9 @@ import { Clip } from './clip.js';
 export class Synthesizer {
   #worker = null; #clips = new Map(); #last = 0;
 
-  load({ url, model, onProgress }) {
+  load({ createWorker, model, onProgress }) {
     return new Promise((resolve, reject) => {
-      const worker = this.#worker = new Worker(url, { type: 'module' });
+      const worker = this.#worker = createWorker();
       const fail = message => {
         const error = new Error(message);
         reject(error);

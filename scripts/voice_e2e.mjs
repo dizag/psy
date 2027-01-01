@@ -1,14 +1,32 @@
 // scripts/voice_e2e.mjs — цял разговор с истинските модели: вместо микрофон страницата получава
 // отговори, изговорени от друг синтезиран глас.
 // Стартиране при пуснат preview: TEST=18 REPLIES='да|не|#1' SHOTS=папка node scripts/voice_e2e.mjs [baseUrl]
+// LANGUAGE_ID=en REPLIES='yes|no' VOICE=Daniel: отговорите се изговарят с гласовете на macOS (say).
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 
 const BASE = process.argv[2] || 'http://localhost:4174/';
-const { TEST = '18', REPLIES = 'да|не', SHOTS, VOICE = 'man2', WIDTH = '900' } = process.env;
+const { TEST = '18', REPLIES = 'да|не', SHOTS, LANGUAGE_ID = 'bg', WIDTH = '900' } = process.env;
+const VOICE = process.env.VOICE ?? { bg: 'man2', en: 'Daniel', fr: 'Thomas' }[LANGUAGE_ID];
+const RATE = 24000; // на отговорите
 const LIMIT = Number(process.env.LIMIT ?? Infinity);
 const replies = REPLIES.split('|');
 const CACHED = process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell';
+
+/** Отговорите като звук, изговорени от гласовете на macOS. */
+function recorded(texts) {
+  const dir = fs.mkdtempSync(`${os.tmpdir()}/replies-`);
+  const wavs = Object.fromEntries(texts.map((text, i) => {
+    const file = `${dir}/${i}.wav`;
+    execFileSync('say', ['-v', VOICE, '-o', file, `--data-format=LEI16@${RATE}`, text]);
+    const bytes = fs.readFileSync(file), at = bytes.indexOf('data') + 8;
+    return [text, Array.from(new Int16Array(bytes.buffer.slice(bytes.byteOffset + at)), v => v / 32768)];
+  }));
+  fs.rmSync(dir, { recursive: true });
+  return wavs;
+}
 
 const PROFILE = process.env.PROFILE ?? ''; // папка, в която моделите остават за следващото пускане
 const browser = await chromium.launchPersistentContext(PROFILE, {
@@ -21,7 +39,8 @@ const page = await browser.newPage();
 const problems = [];
 page.on('pageerror', e => problems.push(e.message));
 page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); });
-await page.addInitScript(() => {
+await page.addInitScript(([language, rate]) => {
+  localStorage.setItem('psy-language', language);
   const mic = { context: null, out: null };
   navigator.mediaDevices.getUserMedia = async () => {
     mic.context = new AudioContext();
@@ -46,15 +65,17 @@ await page.addInitScript(() => {
     },
     say(text) {
       const wav = Float32Array.from(this.wavs[text]), { context, out } = mic;
-      const buffer = context.createBuffer(1, wav.length, 24000), source = context.createBufferSource();
+      const buffer = context.createBuffer(1, wav.length, rate), source = context.createBufferSource();
       buffer.copyToChannel(wav, 0);
       source.buffer = buffer; source.connect(out); source.start(context.currentTime + 0.3);
     },
   };
-});
+}, [LANGUAGE_ID, RATE]);
 
 await page.goto(BASE);
-await page.evaluate(([texts, voice]) => window.person.learn(texts, voice), [[...new Set(replies)].filter(text => text && !text.startsWith('#')), VOICE]);
+const spoken = [...new Set(replies)].filter(text => text && !text.startsWith('#'));
+if (LANGUAGE_ID === 'bg') await page.evaluate(([texts, voice]) => window.person.learn(texts, voice), [spoken, VOICE]);
+else await page.evaluate(wavs => { window.person.wavs = wavs; }, recorded(spoken));
 await page.locator('.test-row', { has: page.locator('.tnum', { hasText: new RegExp(`^${TEST}$`) }) }).click();
 const shot = name => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` });
 await shot('0-start');

@@ -1,14 +1,12 @@
 import { Listener } from './listener.js';
 import { Player } from './player.js';
-import { loadRecognition, SPEECH_MODEL, SPEECH_WORKER } from './source.js';
+import { sourceFor } from './sources/index.js';
 import { Speaker } from './speaker.js';
 import { Synthesizer } from './synthesizer.js';
-import { HOTWORDS } from './vocabulary.js';
 
 const KEEP_MS = 120000; // толкова остават моделите в паметта след края на разговора
 const RECOGNITION = {
   partials: true, silenceSeconds: 0.7, threshold: 0.3, shortestSeconds: 0.1, // чува и едно „да“
-  hotwords: HOTWORDS.join('\n'), hotwordsScore: 1.5,
 };
 const VOICE_SHARE = 0.35; // дялът на гласа в общото сваляне
 
@@ -29,11 +27,11 @@ function dispose() {
   parts = null;
 }
 
-async function build(player) {
-  const made = parts = { speaker: null, listener: null };
+async function build(source, language, player) {
+  const made = parts = { language, speaker: null, listener: null };
   const synthesizer = new Synthesizer();
   made.speaker = new Speaker({ synthesizer, player });
-  const { engine, createMicrophone, bytes } = await loadRecognition(RECOGNITION);
+  const { engine, createMicrophone, bytes } = await source.loadRecognition(RECOGNITION);
   if (parts !== made) return;
   const listener = made.listener = new Listener({ engine, createMicrophone });
   await listener.open(); // първо разрешението: отказът да се разбере преди свалянето
@@ -44,7 +42,7 @@ async function build(player) {
     if (parts === made) set({ progress: share.voice * VOICE_SHARE + share.hearing * (1 - VOICE_SHARE) });
   };
   await Promise.all([
-    synthesizer.load({ url: SPEECH_WORKER, model: SPEECH_MODEL, onProgress: f => progress('voice', f) }),
+    synthesizer.load({ ...source.speech, onProgress: f => progress('voice', f) }),
     listener.load(loaded => progress('hearing', loaded / bytes)),
   ]);
 }
@@ -57,9 +55,10 @@ export function subscribeRoom(notify) {
 }
 
 /** Вика се след натискане: иначе браузърът не пуска звук. */
-export async function enterRoom() {
+export async function enterRoom(language) {
   if (state.status === 'loading' || state.status === 'on') return;
   clearTimeout(leaving);
+  if (parts && parts.language !== language) dispose(); // моделите са за друг език
   const turn = entering = {};
   set({ status: 'loading', progress: 0, error: null });
   try {
@@ -67,7 +66,7 @@ export async function enterRoom() {
     else {
       const player = new Player();
       player.open().catch(() => {}); // ако още не може, звукът тръгва с първата реплика
-      await build(player);
+      await build(sourceFor(language), language, player);
     }
     if (entering === turn) set({ status: 'on' });
   } catch (error) {
