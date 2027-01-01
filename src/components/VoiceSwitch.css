@@ -1,0 +1,27 @@
+.voice-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface);
+
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 16px 4px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  & button[aria-pressed='true'] { background: var(--yellow); color: #111; }
+  @media (hover: hover) {
+    & button[aria-pressed='false']:hover { background: var(--hover); }
+  }
+  & svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+}

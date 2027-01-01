@@ -45,7 +45,10 @@ if (LANGUAGE !== 'bg') {
 }
 
 const page = await browser.newPage({ viewport: { width: 900, height: 1400 } });
-await page.addInitScript((id) => localStorage.setItem('psy-language', id), LANGUAGE);
+await page.addInitScript((id) => {
+  localStorage.setItem('psy-language', id);
+  localStorage.setItem('psy-voice', 'off'); // разговорът се проверява от voice_e2e.mjs
+}, LANGUAGE);
 let fails = 0;
 
 for (const m of manifest) {

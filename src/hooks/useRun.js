@@ -38,6 +38,7 @@ export function useRun(test) {
     toggle: qid => setRun(r => ({
       ...r, answers: { ...r.answers, [qid]: r.answers[qid]?.length ? [] : ['yes'] },
     })),
+    mark: (qid, yes) => setRun(r => ({ ...r, answers: { ...r.answers, [qid]: yes ? ['yes'] : [] } })),
     next: () => setRun(r => ({ ...r, index: Math.min(list.length, r.index + 1) })),
     back: () => setRun(r => ({ ...r, index: Math.max(0, r.index - 1) })),
     restart: () => setRun({ answers: {}, index: 0 }),

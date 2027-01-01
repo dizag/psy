@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { score, interpret, maxScore } from '../core.js';
-import { hostFor } from '../cast/casting.js';
+import { hostFor, talkingHostFor } from '../cast/casting.js';
 import { useText } from '../i18n/useText.js';
 import { chosenLabel } from '../lib/choices.js';
 import { hyphenateLong } from '../lib/hyphenate.js';
@@ -11,6 +11,11 @@ import { LIST, RESTART } from '../components/icons.jsx';
 import { Stage } from '../components/Stage.jsx';
 import { ThoughtTitle } from '../components/ThoughtTitle.jsx';
 import { Tray } from '../components/Tray.jsx';
+import { voiceLevel } from '../voice/level.js';
+import { closing } from '../voice/script.js';
+import { useReading } from '../voice/useReading.js';
+import { useRoom } from '../voice/useRoom.js';
+import { VoiceControls } from './VoiceControls.jsx';
 import './Result.css';
 
 /** Голямото число според вида оценяване: код, брой „да“, основна фигура или точки. */
@@ -66,14 +71,18 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
   const [age, setAge] = useState(ages?.[0].id ?? null);
   const res = score(test, answers);
   const meaning = interpret(test, { ...res, age }, axis => t('result.axis', axis));
-  const host = hostFor(test.number, beat);
+  const text = meaning.text || t(`result.${meaning.note ?? 'no_text'}`);
+  const { status } = useRoom();
+  const spoken = status === 'on';
+  const host = spoken ? talkingHostFor(test.number) : hostFor(test.number, beat);
+  const talk = useReading({ active: spoken, text: closing(text), voice: host.character.voice });
   return (
     <main className="result">
       <header className="result-head">
         <IconButton label={t('nav.all')} icon={LIST} onClick={onExit} />
         <IconButton label={t('nav.restart')} icon={RESTART} onClick={onRestart} />
       </header>
-      <Stage host={host} shape="shout">
+      <Stage host={host} level={talk.activity === 'speaking' ? voiceLevel : undefined} shape="shout">
         <h1>{hyphenateLong(test.title)}</h1>
         <Headline test={test} res={res} />
       </Stage>
@@ -88,10 +97,11 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
           </div>
         )}
         <BalloonCloseup>
-          <p className="meaning">{meaning.text || t(`result.${meaning.note ?? 'no_text'}`)}</p>
+          <p className="meaning">{text}</p>
         </BalloonCloseup>
         <Review test={test} answers={answers} points={res.perQuestion} />
       </Tray>
+      {status !== 'off' && <VoiceControls talk={talk} />}
     </main>
   );
 }

@@ -1,0 +1,13 @@
+.voice-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+
+  & > :first-child { flex: none; }
+  & p { max-width: 75ch; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+
+  @media (max-width: 720px) {
+    & { flex-direction: column; align-items: stretch; }
+  }
+}

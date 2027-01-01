@@ -1,19 +1,22 @@
 /* Данни за водещите. Всички рисунки гледат надясно и са с прозрачен фон
  * (scripts/build_cast.py). mouth = устата като дял от ширината/височината;
- * балонът сочи към нея, а бъдещата анимация ще сменя кадрите там.
+ * балонът сочи към нея. Кадърът talk е същата поза с отворена уста; който го има,
+ * може да води разговор на глас, с гласа voice.
  * Описанията са в езиковия файл под cast.<id>. */
 
 const blondeWoman = {
   id: 'blonde_woman',
   width: 615, height: 1100,
   mouth: { x: 0.9, y: 0.75 },
-  frames: { calm: 'smile_woman', worried: 'worried_woman' }, // еднакъв кадър, различна уста
+  frames: { calm: 'smile_woman', worried: 'worried_woman', talk: 'worried_woman' }, // еднакъв кадър, различна уста
+  voice: 'woman',
 };
 const bandanaWoman = {
   id: 'bandana_woman',
   width: 815, height: 1100,
   mouth: { x: 0.94, y: 0.58 },
-  frames: { calm: 'calm_woman' },
+  frames: { calm: 'calm_woman', talk: 'calm_woman_talk' },
+  voice: 'woman2',
 };
 
 const blondMan = {

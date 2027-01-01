@@ -3,6 +3,7 @@ import { SHOW_BACKDROPS, useTestShow } from '../hooks/useTestShow.js';
 import { useText } from '../i18n/useText.js';
 import { TestBanner } from '../components/TestBanner.jsx';
 import { Tray } from '../components/Tray.jsx';
+import { VoiceChoice } from './VoiceChoice.jsx';
 import './Catalog.css';
 
 const matches = (m, s) => !s || `${m.id} ${m.number} ${m.title}`.toLowerCase().includes(s);
@@ -38,6 +39,7 @@ export function Catalog({ manifest, onPick }) {
       <h1>{t('catalog.title')}</h1>
       <input type="search" aria-label={t('catalog.search')} placeholder={t('catalog.placeholder')}
         value={query} onChange={e => setQuery(e.target.value)} />
+      <VoiceChoice />
       <Tray tone={show.cover.backdrop} tones={SHOW_BACKDROPS}>
         {list.length > 0
           ? <ul className="tests">{list.map(m => <TestRow key={m.id} test={m} onPick={onPick} />)}</ul>

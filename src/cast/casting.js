@@ -19,6 +19,16 @@ export const hostFor = (testNumber, index) => {
   };
 };
 
+/** Кой води целия разговор на глас: един човек от началото до края, първият за теста с глас. */
+export function talkingHostFor(testNumber) {
+  for (let i = 0; i < SPEAKER_CYCLE; i++) {
+    const host = hostFor(testNumber, i);
+    if (host.character.voice) return host;
+  }
+  const spare = HOSTS.find(h => h.character.voice);
+  return { ...spare, side: SIDES[0] };
+}
+
 /** Кой стои на едно от двете места: сменя се на всяка втора стъпка. */
 const turnAt = (step, offset) => wrap(Math.floor((step + offset) / 2), 2);
 
