@@ -1,9 +1,12 @@
 Voice and speech recognition files
 
 *-voice: Piper voices (https://github.com/rhasspy/piper), int8 by k2-fsa/sherpa-onnx
-  en_US-ljspeech-medium, LJ Speech dataset, public domain
+  en_US-libritts_r-medium, LibriTTS-R, CC BY 4.0, Koizumi et al., 2023, https://www.openslr.org/141/
   fr_FR-siwis-medium, SIWIS French Speech Synthesis Database, CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/), Honnet, Lazaridis, Garner, Yamagishi, 2017
+  fr_FR-upmc-medium, upmc-pierre-data and upmc-jessica-data, CC BY-SA 4.0
+  (https://creativecommons.org/licenses/by-sa/4.0/), UPMC / MaryTTS, https://github.com/marytts/upmc-pierre-data
+*-lead-in: spoken by the Piper voices en_US-ljspeech-medium (public domain) and fr_FR-siwis-medium
 espeak-ng.js, *-espeak: eSpeak NG, GPL-3.0-or-later
   source: https://github.com/echogarden-project/espeak-ng-emscripten and https://github.com/espeak-ng/espeak-ng
   *-espeak contain unmodified parts of espeak-ng.data
