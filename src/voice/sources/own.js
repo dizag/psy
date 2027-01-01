@@ -1,6 +1,7 @@
 import { Recognizer } from '../recognizer.js';
 import FILES from './own.files.json';
-import { createMicrophoneFactory, DICTATION, part, TALKBG } from './shared.js';
+import { hearingFile, hearingProgram, SEGMENTER } from './hearing.js';
+import { createMicrophoneFactory, DICTATION, TALKBG } from './shared.js';
 
 const BASE = new URL('speech/', globalThis.document?.baseURI ?? 'http://localhost/').href;
 const ORT = TALKBG + 'vendor/ort-1.20.1/';
@@ -23,15 +24,16 @@ export function ownSource(language) {
       },
     },
     async loadRecognition(settings) {
-      const [{ SEGMENTER }, createMicrophone] = await Promise.all([part('config.js'), createMicrophoneFactory()]);
+      const createMicrophone = await createMicrophoneFactory();
+      const segmenter = hearingFile(SEGMENTER);
       const files = { program: file(shared.ears), detector: file(shared.detector), model: file(own.ears), leadIn: file(own.leadIn) };
       return {
         engine: new Recognizer({
-          baseUrl: DICTATION, segmenter: SEGMENTER, settings,
+          baseUrl: DICTATION, program: hearingProgram(), segmenter, settings,
           recognizer: { kind: 'tiny', language, files },
         }),
         createMicrophone,
-        bytes: [SEGMENTER, ...Object.values(files)].reduce((sum, f) => sum + f.bytes, 0),
+        bytes: [segmenter, ...Object.values(files)].reduce((sum, f) => sum + f.bytes, 0),
       };
     },
   };

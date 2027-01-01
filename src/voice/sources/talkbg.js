@@ -1,8 +1,9 @@
 import { HOTWORDS } from '../phrases/bg.js';
 import { Recognizer } from '../recognizer.js';
-import { createMicrophoneFactory, DICTATION, part, TALKBG } from './shared.js';
+import { BULGARIAN, hearingFile, hearingProgram, SEGMENTER } from './hearing.js';
+import { createMicrophoneFactory, DICTATION, TALKBG } from './shared.js';
 
-/** Български: гласът и разпознаването на „Тралала“; версиите на моделите се взимат направо от там. */
+/** Български: гласът идва от „Тралала“, моделът за разпознаване е до приложението. */
 export const talkbg = {
   downloadMb: 92, // първия път, закръглено
   speech: {
@@ -10,15 +11,15 @@ export const talkbg = {
     model: { threads: 1, model: 'small', tts: 'bgmtts2q' },
   },
   async loadRecognition(settings) {
-    const [{ MODELS, SEGMENTER }, createMicrophone] = await Promise.all([part('config.js'), createMicrophoneFactory()]);
-    const { files } = MODELS.find(m => m.id === 'small');
+    const createMicrophone = await createMicrophoneFactory();
+    const segmenter = hearingFile(SEGMENTER), files = BULGARIAN.map(hearingFile);
     return {
       engine: new Recognizer({
-        baseUrl: DICTATION, segmenter: SEGMENTER, settings,
+        baseUrl: DICTATION, program: hearingProgram(), segmenter, settings,
         recognizer: { kind: 'sherpa', files, hotwords: HOTWORDS.join('\n'), hotwordsScore: 1.5 },
       }),
       createMicrophone,
-      bytes: [SEGMENTER, ...files].reduce((sum, f) => sum + f.bytes, 0),
+      bytes: [segmenter, ...files].reduce((sum, f) => sum + f.bytes, 0),
     };
   },
 };

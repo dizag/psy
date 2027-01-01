@@ -1,18 +1,19 @@
 /* Нишката на разпознаването: сглобява частите на „Тралала“ с разделянето за кратки отговори
- * и с разпознаването за езика. Обикновен worker, защото програмата на „Тралала“ се зарежда с importScripts. */
+ * и с разпознаването за езика. Обикновен worker, защото sherpa-onnx се зарежда с importScripts. */
 import { RECOGNIZERS } from './recognizers/index.js';
+import { startSherpa } from './sherpaProgram.js';
 import { ShortPhraseSegmenter } from './shortPhraseSegmenter.js';
 
 let pipeline = null;
 
 const handlers = {
-  async load({ baseUrl, segmenter, recognizer, settings }) {
+  async load({ baseUrl, program, segmenter, recognizer, settings }) {
     const part = name => import(/* @vite-ignore */ `${baseUrl}speech/${name}.js`);
-    const [{ FileLoader }, { startSherpa, withFiles }, { SpeechPipeline }] = await Promise.all(
+    const [{ FileLoader }, { withFiles }, { SpeechPipeline }] = await Promise.all(
       ['file-loader', 'sherpa-runtime', 'speech-pipeline'].map(part));
     let loadedBytes = 0;
     const onBytes = count => postMessage({ type: 'progress', loadedBytes: loadedBytes += count });
-    const loader = new FileLoader(baseUrl), starting = startSherpa(baseUrl);
+    const loader = new FileLoader(baseUrl), starting = startSherpa(program);
     const [module, modelBytes, ready] = await Promise.all([
       starting, loader.read(segmenter, onBytes),
       RECOGNIZERS[recognizer.kind](recognizer, { baseUrl, module: starting, loader, onBytes }),

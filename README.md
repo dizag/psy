@@ -27,4 +27,5 @@ npm run dev
 - `src/lib/balloonPath.js`: форма на балона според дължината на текста
 - `src/voice/`: разговорът с водещия. `phrases/<език>.js` са думите и репликите му, `sources/` казва откъде са гласът и разпознаването за всеки език, `piper/` и `recognizers/` ги изпълняват в браузъра
 - `public/speech/`: моделите за английски и френски (не са тук); прави ги `scripts/build_speech.mjs`, списъкът им е `src/voice/sources/own.files.json`
+- `public/hearing/`: българският модел за разпознаване и програмата sherpa-onnx (не са тук, а в клона `gh-pages`); сваля ги `scripts/fetch_hearing.mjs`. Българският глас, ударенията и onnxruntime идват от `dizag.github.io/ChromeAddonTalkBG`
 - `LIPSYNC.md`: план за анимиране на устата
