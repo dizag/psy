@@ -20,6 +20,7 @@ const CANDIDATES = [
   process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell',
   '/Users/dizag/.hermes/tools/chromium-1208/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
 ];
+const WAIT = Number(process.env.WAIT ?? 8000); // при бавна мрежа се увеличава
 let browser = null;
 for (const exe of CANDIDATES) {
   if (exe && !fs.existsSync(exe)) continue;
@@ -53,8 +54,8 @@ let fails = 0;
 
 for (const m of manifest) {
   await page.goto(BASE, { waitUntil: 'load' });
-  await page.waitForSelector('.test-row', { timeout: 8000 });
-  await page.waitForFunction((t) => document.body.innerText.replaceAll('\u00AD', '').includes(t), m.title, { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector('.test-row', { timeout: WAIT });
+  await page.waitForFunction((t) => document.body.innerText.replaceAll('\u00AD', '').includes(t), m.title, { timeout: WAIT }).catch(() => {});
   const numStr = String(m.number).padStart(2, '0');
   const clicked = await page.evaluate((n) => {
     const rows = [...document.querySelectorAll('.test-row')];
@@ -65,7 +66,7 @@ for (const m of manifest) {
     return 'ok';
   }, numStr);
   if (clicked !== 'ok') { fails++; console.log(`FAIL ${m.id} — ${clicked}`); continue; }
-  await page.waitForSelector('.wizard, .result', { timeout: 6000 });
+  await page.waitForSelector('.wizard, .result', { timeout: WAIT });
 
   let guard = 0;
   while (guard++ < 1500) {
@@ -85,7 +86,7 @@ for (const m of manifest) {
     if (step === 'done' || step === 'stuck' || step === 'bare') break;
     await page.waitForTimeout(10);
   }
-  await page.waitForSelector('.result', { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector('.result', { timeout: WAIT }).catch(() => {});
   const ok = await page.locator('.result').count();
   const state = await page.evaluate((noAnswer) => {
     const li = [...document.querySelectorAll('.review li')];
