@@ -8,17 +8,18 @@ const TURN_SEED = 2000;
 const POSE_SEED = 3000;
 const SPEAKER_CYCLE = 40; // след толкова стъпки говорещите се повтарят
 const TURN = { min: 1, max: 3 }; // колко поредни въпроса задава един водещ
+const POSE = { min: 1, max: 2 }; // колко поредни въпроса остава една поза
 
 /** Кой пита, от коя страна и в каква поза. Водещият задава от един до три въпроса и
  *  тогава идва друг. Редът е случаен, но постоянен за теста: при „Назад“ и при
  *  ново попълване въпросът е със същото лице на същото място.
- *  Позата е една за цялото излизане: устата не се мърда. */
+ *  Позата се сменя само между въпросите, не докато водещият говори. */
 export const hostFor = (testNumber, index) => {
   const turn = stretchAt(TURN_SEED + testNumber, index, TURN);
   return {
     ...rotationAt(HOSTS, testNumber, turn),
     side: rotationAt(SIDES, SIDE_SEED + testNumber, turn),
-    pose: POSES[stretchAt(POSE_SEED + testNumber, turn, TURN) % POSES.length],
+    pose: POSES[stretchAt(POSE_SEED + testNumber, index, POSE) % POSES.length],
   };
 };
 

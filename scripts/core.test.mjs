@@ -336,8 +336,8 @@ t("casting: a host stays 1-3 questions in place, then another one comes", () => 
     const turns = [];
     for (let i = 0; i < 60; i++) {
       const { character, side, pose } = hostFor(test, i), last = turns.at(-1);
-      if (last?.who === character.id) { assert.strictEqual(side, last.side); assert.strictEqual(pose, last.pose); last.n++; }
-      else turns.push({ who: character.id, side, pose, n: 1 });
+      if (last?.who === character.id) { assert.strictEqual(side, last.side); last.n++; }
+      else turns.push({ who: character.id, side, n: 1 });
       seen.add(character.id + side);
       poses.add(frameSrc(character, pose));
     }
@@ -346,6 +346,13 @@ t("casting: a host stays 1-3 questions in place, then another one comes", () => 
   assert.deepStrictEqual([...lengths].sort(), [1, 2, 3]);
   assert.strictEqual(seen.size, 6);
   assert.strictEqual(poses.size, HOSTS.length * POSES.length); // всеки се явява и с двете пози
+});
+
+t("casting: the pose changes between questions, at most two alike in a row", () => {
+  for (let test = 1; test <= 60; test++) {
+    const poses = Array.from({ length: 60 }, (_, i) => hostFor(test, i).pose);
+    assert.ok(poses.every((pose, i) => i < 2 || pose !== poses[i - 1] || pose !== poses[i - 2]));
+  }
 });
 
 t("hyphenate: only long words get soft breaks", () => {
