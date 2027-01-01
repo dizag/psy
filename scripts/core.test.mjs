@@ -8,7 +8,7 @@ import bg from "../src/i18n/bg.js";
 import { fill, translator } from "../src/i18n/translate.js";
 import * as core from "../src/core.js";
 import { rotationAt } from "../src/lib/rotation.js";
-import { COVER_BACKDROPS, COVER_MEN } from "../src/cast/cast.js";
+import { COVER_BACKDROPS, COVER_MEN, HOSTS, POSES, frameSrc } from "../src/cast/cast.js";
 import { coverFor, hostFor } from "../src/cast/casting.js";
 import { placeInOrder } from "../src/lib/ranking.js";
 import { withTexts } from "../src/i18n/withTexts.js";
@@ -331,19 +331,21 @@ t("casting: the cover backdrop changes only together with the man", () => {
 });
 
 t("casting: a host stays 1-3 questions in place, then another one comes", () => {
-  const seen = new Set(), lengths = new Set();
+  const seen = new Set(), poses = new Set(), lengths = new Set();
   for (let test = 1; test <= 60; test++) {
     const turns = [];
     for (let i = 0; i < 60; i++) {
-      const { character, side } = hostFor(test, i), last = turns.at(-1);
-      if (last?.who === character.id) { assert.strictEqual(side, last.side); last.n++; }
-      else turns.push({ who: character.id, side, n: 1 });
+      const { character, side, pose } = hostFor(test, i), last = turns.at(-1);
+      if (last?.who === character.id) { assert.strictEqual(side, last.side); assert.strictEqual(pose, last.pose); last.n++; }
+      else turns.push({ who: character.id, side, pose, n: 1 });
       seen.add(character.id + side);
+      poses.add(frameSrc(character, pose));
     }
     turns.slice(0, -1).forEach(t => lengths.add(t.n)); // последният може да е прекъснат
   }
   assert.deepStrictEqual([...lengths].sort(), [1, 2, 3]);
   assert.strictEqual(seen.size, 6);
+  assert.strictEqual(poses.size, HOSTS.length * POSES.length); // всеки се явява и с двете пози
 });
 
 t("hyphenate: only long words get soft breaks", () => {

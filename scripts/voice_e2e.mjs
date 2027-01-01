@@ -88,13 +88,13 @@ const state = () => page.evaluate(() => {
   const text = s => document.querySelector(s)?.textContent.replaceAll('\u00AD', '') ?? '';
   return {
     done: Boolean(document.querySelector('.result')), activity: document.querySelector('.voice-bar')?.dataset.state,
-    question: text('.qtext'), host: `${document.querySelector('.host-still')?.src.split('/').pop().replace('.webp', '')} ${document.querySelector('.stage')?.dataset.side ?? ''}`, heard: text('.voice-heard'), picked: text('.opt[aria-pressed=true]'), mouth: document.querySelector('.host-figure')?.dataset.mouth,
+    question: text('.qtext'), host: `${document.querySelector('.host-still')?.src.split('/').pop().replace('.webp', '')} ${document.querySelector('.stage')?.dataset.side ?? ''}`, heard: text('.voice-heard'), picked: text('.opt[aria-pressed=true]'),
   };
 });
-let last = '', turn = 0, since = Date.now(), moves = 0, mouth, heard = '', picked = '';
+let last = '', turn = 0, since = Date.now(), faces = new Set(), heard = '', picked = '';
 while (turn <= LIMIT && Date.now() - began < 900000) {
   const s = await state();
-  if (s.mouth !== mouth) { mouth = s.mouth; moves++; }
+  if (s.activity === 'speaking') faces.add(s.question + s.host);
   if (s.heard) heard = s.heard;
   if (s.activity === 'thinking' && s.picked && s.picked !== picked) { console.log(`    избрано „${s.picked}“`); await shot(`${turn}-picked`); }
   picked = s.activity === 'thinking' ? s.picked : '';
@@ -107,8 +107,9 @@ while (turn <= LIMIT && Date.now() - began < 900000) {
       const reply = replies[turn++ % replies.length];
       if (turn > 1) console.log(`    чуто „${heard}“`);
       heard = '';
-      console.log(`${turn}. [говори ${ms} ms, уста ${moves}, ${s.host}] ${s.question.slice(0, 60)} ← „${reply}“`);
-      moves = 0;
+      console.log(`${turn}. [говори ${ms} ms, ${s.host}] ${s.question.slice(0, 60)} ← „${reply}“`);
+      if (faces.size > 1) problems.push(`лицето се смени по време на въпрос ${turn}`);
+      faces.clear();
       if (reply.startsWith('#')) await page.locator('.tray .opt').nth(reply.slice(1) - 1).click(); // #2: натиска втория отговор
       else if (reply) await page.evaluate(text => window.person.say(text), reply);
     }

@@ -11,7 +11,6 @@ import { LIST, RESTART } from '../components/icons.jsx';
 import { Stage } from '../components/Stage.jsx';
 import { ThoughtTitle } from '../components/ThoughtTitle.jsx';
 import { Tray } from '../components/Tray.jsx';
-import { levelDuring } from '../voice/level.js';
 import { phrasebookFor } from '../voice/phrasebook.js';
 import { useReading } from '../voice/useReading.js';
 import { useRoom } from '../voice/useRoom.js';
@@ -38,7 +37,7 @@ export function Result({ test, beat, answers, onExit, onRestart }) {
         <IconButton label={t('nav.all')} icon={LIST} onClick={onExit} />
         <IconButton label={t('nav.restart')} icon={RESTART} onClick={onRestart} />
       </header>
-      <Stage host={host} level={levelDuring(talk.activity)} shape="shout">
+      <Stage host={host} shape="shout">
         <h1>{hyphenateLong(test.title)}</h1>
         <Headline test={test} res={res} />
       </Stage>

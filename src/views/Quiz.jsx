@@ -6,7 +6,6 @@ import { hyphenateLong } from '../lib/hyphenate.js';
 import { progressOf } from '../lib/quizProgress.js';
 import { Stage } from '../components/Stage.jsx';
 import { Tray } from '../components/Tray.jsx';
-import { levelDuring } from '../voice/level.js';
 import { useRoom } from '../voice/useRoom.js';
 import { useTalk } from '../voice/useTalk.js';
 import { AnswerArea } from './AnswerArea.jsx';
@@ -39,8 +38,7 @@ export function Quiz({ test, run, onExit }) {
       <QuizHead title={test.title} progress={progressOf(kind, { test, run, beat })}
         onExit={onExit} onBack={beat > 0 ? back : undefined} />
 
-      <Stage host={host} beat={beat} level={levelDuring(talk.activity)}
-        expression={page.qs[0].mood} shape={balloonShapeFor(line)}>
+      <Stage host={host} beat={beat} shape={balloonShapeFor(line)}>
         <h1 className="qtext" data-long={line.length > 130} ref={heading} tabIndex={-1}>{hyphenateLong(line)}</h1>
         {byPage && <p className="qhint">{test.checklist_prompt ?? t('quiz.check_hint')}</p>}
       </Stage>

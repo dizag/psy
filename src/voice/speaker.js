@@ -21,8 +21,6 @@ export class Speaker {
     finally { signal.removeEventListener('abort', drop); }
   }
 
-  level() { return this.#player.level(); }
-
   dispose() {
     this.#ready.clear();
     this.#synthesizer.dispose();

@@ -31,7 +31,7 @@ export function Cover({ actors, backdrops, backdrop, speaker, step, footer, chil
             <div key={character.id} ref={onStage && side === speaker ? speaking : null}
               className="cover-actor" data-side={side} data-on-stage={onStage}
               style={{ '--ratio': ratioOf(character) }}>
-              <Host character={character} expression="calm" />
+              <Host character={character} pose="calm" />
             </div>
           ))}
         </Panel>

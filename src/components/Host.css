@@ -1,10 +1,5 @@
-/* Двата кадъра са един върху друг; при говор се вижда ту единият, ту другият. */
 .host-figure {
   position: relative;
   height: 100%;
   --wait-at: 42% auto auto var(--face-x, 72%);
-
-  & .host-talk { position: absolute; inset: 0; visibility: hidden; }
-  &[data-mouth='open'] .host-talk { visibility: visible; }
-  &[data-mouth='open'] .host-still { visibility: hidden; }
 }

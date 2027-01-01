@@ -1,18 +1,12 @@
 const PAUSE = 0.18;      // между изреченията, в секунди
-const FULL_VOICE = 0.16; // средна сила на звука, при която устата е отворена докрай
 
-/** Пуска поредица от части една след друга и казва колко силно звучи в момента. */
+/** Пуска поредица от части една след друга. */
 export class Player {
-  #context = null; #meter = null; #frame = new Float32Array(512);
+  #context = null;
 
   /** Вика се при натискане: браузърът не пуска звук без него. */
   open() {
-    if (!this.#context) {
-      this.#context = new AudioContext();
-      this.#meter = this.#context.createAnalyser();
-      this.#meter.fftSize = this.#frame.length;
-      this.#meter.connect(this.#context.destination);
-    }
+    this.#context ??= new AudioContext();
     return this.#context.resume();
   }
 
@@ -29,7 +23,7 @@ export class Player {
         const buffer = context.createBuffer(1, samples.length, rate), source = context.createBufferSource();
         buffer.copyToChannel(samples, 0);
         source.buffer = buffer;
-        source.connect(this.#meter);
+        source.connect(context.destination);
         at = Math.max(at, context.currentTime + 0.03);
         source.start(at);
         at += buffer.duration + PAUSE;
@@ -40,16 +34,8 @@ export class Player {
     } finally { signal.removeEventListener('abort', stop); }
   }
 
-  /** 0 (мълчи) до 1. */
-  level() {
-    if (!this.#meter) return 0;
-    this.#meter.getFloatTimeDomainData(this.#frame);
-    const power = this.#frame.reduce((sum, v) => sum + v * v, 0) / this.#frame.length;
-    return Math.min(1, Math.sqrt(power) / FULL_VOICE);
-  }
-
   close() {
     this.#context?.close();
-    this.#context = this.#meter = null;
+    this.#context = null;
   }
 }

@@ -1,21 +1,24 @@
 /* Кой пита, от коя страна и с какъв балон. Без DOM и без React. */
 import { rotationAt, stretchAt, wrap } from '../lib/rotation.js';
-import { COVER_BACKDROPS, COVER_MEN, COVER_WOMEN, HOSTS } from './cast.js';
+import { COVER_BACKDROPS, COVER_MEN, COVER_WOMEN, HOSTS, POSES } from './cast.js';
 
 const SIDES = ['left', 'left', 'right', 'right']; // поравно, най-много три поред
 const SIDE_SEED = 1000; // страната не зависи от това кой пита
 const TURN_SEED = 2000;
+const POSE_SEED = 3000;
 const SPEAKER_CYCLE = 40; // след толкова стъпки говорещите се повтарят
 const TURN = { min: 1, max: 3 }; // колко поредни въпроса задава един водещ
 
-/** Кой пита и от коя страна. Водещият задава от един до три въпроса и
+/** Кой пита, от коя страна и в каква поза. Водещият задава от един до три въпроса и
  *  тогава идва друг. Редът е случаен, но постоянен за теста: при „Назад“ и при
- *  ново попълване въпросът е със същото лице на същото място. */
+ *  ново попълване въпросът е със същото лице на същото място.
+ *  Позата е една за цялото излизане: устата не се мърда. */
 export const hostFor = (testNumber, index) => {
   const turn = stretchAt(TURN_SEED + testNumber, index, TURN);
   return {
     ...rotationAt(HOSTS, testNumber, turn),
     side: rotationAt(SIDES, SIDE_SEED + testNumber, turn),
+    pose: POSES[stretchAt(POSE_SEED + testNumber, turn, TURN) % POSES.length],
   };
 };
 

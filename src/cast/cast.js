@@ -1,7 +1,7 @@
 /* Данни за водещите. Всички рисунки гледат надясно и са с прозрачен фон
  * (scripts/build_cast.py). mouth = устата като дял от ширината/височината;
- * балонът сочи към нея. Всеки водещ има кадър talk, същата поза с отворена уста
- * (scripts/build_talk.mjs), и глас voice, който отговаря на пола и вида му;
+ * балонът сочи към нея. Всеки водещ има две пози във frames: calm и open,
+ * същата рисунка с отворена уста (scripts/build_talk.mjs), и глас voice, който отговаря на пола и вида му;
  * кой точно е той, решава всеки език (src/voice/sources).
  * Описанията са в езиковия файл под cast.<id>. */
 
@@ -9,14 +9,14 @@ const blondeWoman = {
   id: 'blonde_woman',
   width: 615, height: 1100,
   mouth: { x: 0.9, y: 0.75 },
-  frames: { calm: 'smile_woman', worried: 'worried_woman', talk: 'worried_woman' }, // еднакъв кадър, различна уста
+  frames: { calm: 'smile_woman', open: 'worried_woman' },
   voice: 'young_woman',
 };
 const bandanaWoman = {
   id: 'bandana_woman',
   width: 815, height: 1100,
   mouth: { x: 0.94, y: 0.58 },
-  frames: { calm: 'calm_woman', talk: 'calm_woman_talk' },
+  frames: { calm: 'calm_woman', open: 'calm_woman_talk' },
   voice: 'woman',
 };
 
@@ -31,7 +31,7 @@ const humphMan = {
   id: 'humph_man',
   width: 889, height: 1100,
   mouth: { x: 0.87, y: 0.665 },
-  frames: { calm: 'humph_man', talk: 'humph_man_talk' },
+  frames: { calm: 'humph_man', open: 'humph_man_talk' },
   voice: 'man',
 };
 
@@ -52,8 +52,11 @@ export const HOSTS = [
   { character: humphMan, backdrop: 'rays' },
 ];
 
-export const frameSrc = (character, expression) =>
-  `visuals/${character.frames[expression] ?? character.frames.calm}.webp`;
+/** Позите, в които може да застане водещ. */
+export const POSES = ['calm', 'open'];
+
+export const frameSrc = (character, pose) =>
+  `visuals/${character.frames[pose] ?? character.frames.calm}.webp`;
 
 /** Всички кадри на водещите, за предварително зареждане. */
 export const HOST_FRAMES = HOSTS.flatMap(({ character }) =>
