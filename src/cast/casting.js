@@ -29,6 +29,10 @@ export function talkingHostFor(testNumber) {
   return { ...spare, side: SIDES[0] };
 }
 
+/** Водещият според начина на попълване. */
+export const leadFor = (testNumber, index, spoken) => (
+  spoken ? talkingHostFor(testNumber) : hostFor(testNumber, index));
+
 /** Кой стои на едно от двете места: сменя се на всяка втора стъпка. */
 const turnAt = (step, offset) => wrap(Math.floor((step + offset) / 2), 2);
 

@@ -24,6 +24,7 @@ npm run dev
 - `src/i18n/bg.js`, `en.js`, `fr.js`: текстовете на интерфейса; `{име}` е място за стойност
 - `src/i18n/languages.js`: списък с езиците. Нов език: файл като `en.js`, ред в списъка и преводи на тестовете
 - `src/components/`, `src/views/`: сцена, балон, отговори; каталог, въпроси, резултат
+- `src/components/LoadingDots.jsx`: знакът за чакане; същият е в `index.html`, `views/Waiting.jsx` и на мястото на героя, докато се зареди (`Picture.jsx`)
 - `src/lib/balloonPath.js`: форма на балона според дължината на текста
 - `src/voice/`: разговорът с водещия. `phrases/<език>.js` са думите и репликите му, `sources/` казва откъде са гласът и разпознаването за всеки език, `piper/` и `recognizers/` ги изпълняват в браузъра
 - `public/speech/`: моделите за английски и френски (не са тук); прави ги `scripts/build_speech.mjs`, списъкът им е `src/voice/sources/own.files.json`

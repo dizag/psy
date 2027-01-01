@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { pages, pageAnswered } from '../core.js';
+import { remembered } from '../lib/remembered.js';
 
-const keyOf = test => 'answers:' + test.id;
+/** Отговорите живеят, докато е отворен разделът. */
+const savedFor = test => remembered('answers:' + test.id, () => sessionStorage);
 
 function load(test) {
-  try { return JSON.parse(sessionStorage.getItem(keyOf(test))) || {}; } catch { return {}; }
+  try { return JSON.parse(savedFor(test).read()) || {}; } catch { return {}; }
 }
 
 /** Завършен тест започва отначало; прекъснат продължава от първия пропуск. */
@@ -20,7 +22,7 @@ export function useRun(test) {
   const [run, setRun] = useState(() => boot(test, list));
 
   useEffect(() => {
-    sessionStorage.setItem(keyOf(test), JSON.stringify(run.answers));
+    savedFor(test).write(JSON.stringify(run.answers));
   }, [run.answers, test]);
 
   return {

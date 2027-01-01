@@ -1,0 +1,4 @@
+/* Мястото на знака е --wait-at спрямо най-близкия позициониран родител. */
+.picture { transition: opacity .2s; }
+.picture[data-waiting] { opacity: 0; }
+.picture-wait { position: absolute; inset: var(--wait-at, 50% auto auto 50%); translate: -50% -50%; }

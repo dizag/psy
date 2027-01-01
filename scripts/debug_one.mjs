@@ -1,11 +1,8 @@
 // debug_one.mjs — попълва един тест и prints какво се обърка
-import { chromium } from 'playwright';
+import { launch } from './browser.mjs';
 const BASE = 'http://127.0.0.1:4611/';
 const id = process.argv[2] || 'T22';
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: '/Users/dizag/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell'
-});
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 900, height: 1400 } });
 page.on('pageerror', e => console.log('PAGEERROR:', e.message));
 page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE ERR:', m.text().slice(0, 200)); });

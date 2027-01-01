@@ -1,0 +1,10 @@
+.agepick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-weight: 600;
+
+  & [aria-pressed='true'] { background: var(--yellow); color: #111; }
+}

@@ -1,27 +1,22 @@
 /* Избраният език. Без избор или при непознат запис важи основният. */
 import { LANGUAGES, SOURCE } from '../i18n/languages.js';
+import { createEmitter } from './emitter.js';
+import { remembered } from './remembered.js';
 
-const KEY = 'psy-language';
-const listeners = new Set();
+const saved = remembered('psy-language');
+const { notify, subscribe } = createEmitter();
 const known = id => LANGUAGES.some(l => l.id === id);
 
-function saved() {
-  try { return localStorage.getItem(KEY); } catch { return null; }
-}
-
-let current = known(saved()) ? saved() : SOURCE;
+const first = saved.read();
+let current = known(first) ? first : SOURCE;
 document.documentElement.lang = current;
 
 export const currentLanguage = () => current;
+export const subscribeLanguage = subscribe;
 
 export function setLanguage(id) {
   current = id;
   document.documentElement.lang = id;
-  try { localStorage.setItem(KEY, id); } catch { /* изборът важи до презареждане */ }
-  listeners.forEach(listener => listener());
-}
-
-export function subscribeLanguage(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  saved.write(id);
+  notify();
 }

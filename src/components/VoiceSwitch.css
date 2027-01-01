@@ -23,5 +23,4 @@
   @media (hover: hover) {
     & button[aria-pressed='false']:hover { background: var(--hover); }
   }
-  & svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }

@@ -1,17 +1,10 @@
 import { useRef } from 'react';
+import { mouthOf, ratioOf } from '../cast/mouth.js';
 import { Balloon } from './Balloon.jsx';
 import { Host } from './Host.jsx';
 import { Panel } from './Panel.jsx';
 import { useBalloonLayout } from './useBalloonLayout.js';
 import './Stage.css';
-
-const IN_FRONT = 0.1; // опашката спира пред устата, за да не покрива лицето
-
-/** Всички рисунки гледат надясно; отдясно героят е огледален. */
-const mouthOf = ({ mouth }, side) => {
-  const x = mouth.x + IN_FRONT;
-  return { x: side === 'right' ? 1 - x : x, y: mouth.y };
-};
 
 /** Сцената: водещият отляво или отдясно (host.side), балонът до него на същия ред.
  *  level: функция за силата на гласа (0–1), докато водещият говори.
@@ -25,7 +18,7 @@ export function Stage({ host, expression = 'calm', shape, level, beat = 0, child
     mouth: mouthOf(character, side),
   });
   return (
-    <div className="stage" data-side={side} style={{ '--ratio': character.width / character.height }}>
+    <div className="stage" data-side={side} style={{ '--ratio': ratioOf(character) }}>
       <div className="stage-scene">
         <Panel ref={field} backdrop={backdrop}>
           <Host ref={person} character={character} expression={expression} level={level} />

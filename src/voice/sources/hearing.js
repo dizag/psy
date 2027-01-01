@@ -1,3 +1,5 @@
+import { besideApp } from './address.js';
+
 /** Файловете за разпознаване в public/hearing (сваля ги scripts/fetch_hearing.mjs).
  *  Версията е в името на папката: нов модел значи нов адрес, а старият кеш не пречи. */
 const SHERPA = 'sherpa-onnx-2.0.4/', ZIPFORMER = 'bulgarian-asr-zipformer-8d2f8f4f/';
@@ -17,7 +19,7 @@ export const PROGRAM = {
   wasm: SHERPA + 'sherpa-onnx-wasm-main-vad-asr.wasm',
 };
 
-const addressOf = name => new URL('hearing/' + name, globalThis.document?.baseURI ?? 'http://localhost/').href;
+const addressOf = name => besideApp('hearing/' + name);
 
 /** Описанието във вида, който чете FileLoader на „Тралала“. */
 export const hearingFile = ({ name, path, bytes }) => ({ urls: [addressOf(name)], path, bytes });

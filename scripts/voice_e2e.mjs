@@ -2,10 +2,10 @@
 // отговори, изговорени от друг синтезиран глас.
 // Стартиране при пуснат preview: TEST=18 REPLIES='да|не|#1' SHOTS=папка node scripts/voice_e2e.mjs [baseUrl]
 // LANGUAGE_ID=en REPLIES='yes|no' VOICE=Daniel: отговорите се изговарят с гласовете на macOS (say).
-import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
+import { launchWithProfile } from './browser.mjs';
 
 const BASE = process.argv[2] || 'http://localhost:4174/';
 const { TEST = '18', REPLIES = 'да|не', SHOTS, LANGUAGE_ID = 'bg', WIDTH = '900' } = process.env;
@@ -13,7 +13,6 @@ const VOICE = process.env.VOICE ?? { bg: 'man2', en: 'Daniel', fr: 'Thomas' }[LA
 const RATE = 24000; // на отговорите
 const LIMIT = Number(process.env.LIMIT ?? Infinity);
 const replies = REPLIES.split('|');
-const CACHED = process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell';
 
 /** Отговорите като звук, изговорени от гласовете на macOS. */
 function recorded(texts) {
@@ -29,10 +28,9 @@ function recorded(texts) {
 }
 
 const PROFILE = process.env.PROFILE ?? ''; // папка, в която моделите остават за следващото пускане
-const browser = await chromium.launchPersistentContext(PROFILE, {
+const browser = await launchWithProfile(PROFILE, {
   viewport: { width: Number(WIDTH), height: 820 },
   colorScheme: process.env.THEME ?? 'light',
-  ...(fs.existsSync(CACHED) && { executablePath: CACHED }),
   args: ['--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage();

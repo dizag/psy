@@ -1,5 +1,6 @@
 import { useText } from '../i18n/useText.js';
 import { Button } from './Button.jsx';
+import { Icon } from './Icon.jsx';
 import { IconButton } from './IconButton.jsx';
 import { CLOSE, MICROPHONE, RESTART } from './icons.jsx';
 import './VoiceBar.css';
@@ -12,7 +13,7 @@ function Invitation({ error, onStart }) {
   return (
     <section className="voice-bar" data-state="off">
       <button type="button" className="voice-start" onClick={onStart}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">{MICROPHONE}</svg>{t('voice.start')}
+        <Icon>{MICROPHONE}</Icon>{t('voice.start')}
       </button>
       {error && <p className="voice-note" role="alert">{t(errorKey(error))}</p>}
     </section>

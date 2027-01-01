@@ -1,20 +1,24 @@
+/* --icon-hover и --icon-hover-ink сменят цветовете при посочване. */
 .icon-btn {
-  position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
   padding: 0;
-  border: 2px solid var(--hairline);
   border-radius: 12px;
-  background: var(--surface);
 
-  /* Видимо 40px, но за пръста остават 48px. */
-  &::after { content: ''; position: absolute; inset: -6px; }
+  &:not([data-quiet]) {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--hairline);
+    background: var(--surface);
+    /* Видимо 40px, но за пръста остават 48px. */
+    &::after { content: ''; position: absolute; inset: -6px; }
+  }
+  &[data-quiet] { width: 44px; height: 44px; border: 0; background: none; }
+
   &:disabled { opacity: .4; }
   @media (hover: hover) {
-    &:hover:not(:disabled) { background: var(--yellow); color: #111; }
+    &:hover:not(:disabled) { background: var(--icon-hover, var(--yellow)); color: var(--icon-hover-ink, #111); }
   }
-  & svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }

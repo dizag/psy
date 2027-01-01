@@ -1,3 +1,5 @@
+import { createEmitter } from '../lib/emitter.js';
+import { sharedProgress } from './sharedProgress.js';
 import { Listener } from './listener.js';
 import { Player } from './player.js';
 import { sourceFor } from './sources/index.js';
@@ -8,17 +10,17 @@ const KEEP_MS = 120000; // толкова остават моделите в п�
 const RECOGNITION = {
   partials: true, silenceSeconds: 0.7, threshold: 0.3, shortestSeconds: 0.1, // чува и едно „да“
 };
-const VOICE_SHARE = 0.35; // дялът на гласа в общото сваляне
+const SHARES = { voice: 0.35, hearing: 0.65 }; // дяловете в общото сваляне
 
 /** Разговорът е едно нещо за цялата страница: модели, микрофон и състоянието им.
  *  status: off → loading → on → off. */
 let state = { status: 'off', progress: 0, error: null };
 let parts = null, entering = null, leaving = 0;
-const subscribers = new Set();
+const { notify, subscribe } = createEmitter();
 
 function set(change) {
   state = { ...state, ...change };
-  for (const notify of subscribers) notify();
+  notify();
 }
 
 function dispose() {
@@ -36,23 +38,16 @@ async function build(source, language, player) {
   const listener = made.listener = new Listener({ engine, createMicrophone });
   await listener.open(); // първо разрешението: отказът да се разбере преди свалянето
   if (parts !== made) return;
-  const share = { voice: 0, hearing: 0 };
-  const progress = (name, value) => {
-    share[name] = Math.max(share[name], Math.min(1, value || 0));
-    if (parts === made) set({ progress: share.voice * VOICE_SHARE + share.hearing * (1 - VOICE_SHARE) });
-  };
+  const report = sharedProgress(SHARES, progress => { if (parts === made) set({ progress }); });
   await Promise.all([
-    synthesizer.load({ ...source.speech, onProgress: f => progress('voice', f) }),
-    listener.load(loaded => progress('hearing', loaded / bytes)),
+    synthesizer.load({ ...source.speech, onProgress: f => report('voice', f) }),
+    listener.load(loaded => report('hearing', loaded / bytes)),
   ]);
 }
 
 export const currentRoom = () => state;
 export const roomParts = () => parts;
-export function subscribeRoom(notify) {
-  subscribers.add(notify);
-  return () => subscribers.delete(notify);
-}
+export const subscribeRoom = subscribe;
 
 /** Вика се след натискане: иначе браузърът не пуска звук. */
 export async function enterRoom(language) {

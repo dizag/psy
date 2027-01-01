@@ -1,0 +1,11 @@
+.review {
+  margin-top: 10px;
+  padding-inline: max(16px, (100% - 70ch) / 2); /* редът не става по-дълъг от 70 знака */
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+
+  & summary { padding: 14px 0; font-weight: 650; }
+  & li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+  & b { color: var(--blue); font-weight: 650; }
+}

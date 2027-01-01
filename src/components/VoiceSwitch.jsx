@@ -1,4 +1,5 @@
 import { useText } from '../i18n/useText.js';
+import { Icon } from './Icon.jsx';
 import { MICROPHONE, TAP } from './icons.jsx';
 import './VoiceSwitch.css';
 
@@ -7,7 +8,7 @@ export function VoiceSwitch({ on, onChange }) {
   const t = useText();
   const option = (value, icon, label) => (
     <button type="button" aria-pressed={on === value} onClick={() => onChange(value)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>{label}
+      <Icon>{icon}</Icon>{label}
     </button>
   );
   return (

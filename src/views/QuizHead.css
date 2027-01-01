@@ -1,0 +1,26 @@
+.quiz-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+
+  & .quiz-title { text-align: center; font-weight: 650; line-height: 1.25; }
+  & .quiz-progress { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  & .qnum { color: var(--muted); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  & progress {
+    flex: 1;
+    min-width: 0;
+    appearance: none;
+    height: 10px;
+    border: 0;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--hairline);
+  }
+  & progress::-webkit-progress-bar { background: var(--hairline); }
+  & progress::-webkit-progress-value { background: var(--red); transition: width .3s; }
+  & progress::-moz-progress-bar { background: var(--red); }
+
+  @media (max-width: 560px) { gap: 8px; }
+}

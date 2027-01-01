@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { frameSrc } from '../cast/cast.js';
 import { useText } from '../i18n/useText.js';
+import { Picture } from './Picture.jsx';
 import { useLipSync } from './useLipSync.js';
 import './Host.css';
 
@@ -13,7 +14,7 @@ export function Host({ ref, character, expression, level }) {
   return (
     <div ref={ref} className="host">
       <div ref={figure} className="host-figure">
-        <img key={character.id} className="host-still" src={frameSrc(character, level ? 'calm' : expression)}
+        <Picture key={character.id} className="host-still" src={frameSrc(character, level ? 'calm' : expression)}
           alt={t(`cast.${character.id}`)} {...size} />
         {level && <img className="host-talk" src={frameSrc(character, 'talk')} alt="" {...size} />}
       </div>

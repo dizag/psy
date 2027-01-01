@@ -1,9 +1,9 @@
-import { Recognizer } from '../recognizer.js';
+import { besideApp } from './address.js';
 import FILES from './own.files.json';
-import { hearingFile, hearingProgram, SEGMENTER } from './hearing.js';
-import { createMicrophoneFactory, DICTATION, TALKBG } from './shared.js';
+import { openRecognition } from './recognition.js';
+import { TALKBG } from './shared.js';
 
-const BASE = new URL('speech/', globalThis.document?.baseURI ?? 'http://localhost/').href;
+const BASE = besideApp('speech/');
 const ORT = TALKBG + 'vendor/ort-1.20.1/';
 
 /** Един глас на език; водещите се различават по височината му. */
@@ -23,18 +23,9 @@ export function ownSource(language) {
         espeakVoice: own.espeakVoice, espeakData: file(own.espeakData), phonemes: file(own.phonemes), voice: file(own.voice),
       },
     },
-    async loadRecognition(settings) {
-      const createMicrophone = await createMicrophoneFactory();
-      const segmenter = hearingFile(SEGMENTER);
-      const files = { program: file(shared.ears), detector: file(shared.detector), model: file(own.ears), leadIn: file(own.leadIn) };
-      return {
-        engine: new Recognizer({
-          baseUrl: DICTATION, program: hearingProgram(), segmenter, settings,
-          recognizer: { kind: 'tiny', language, files },
-        }),
-        createMicrophone,
-        bytes: [segmenter, ...Object.values(files)].reduce((sum, f) => sum + f.bytes, 0),
-      };
-    },
+    loadRecognition: settings => openRecognition(settings, {
+      kind: 'tiny', language,
+      files: { program: file(shared.ears), detector: file(shared.detector), model: file(own.ears), leadIn: file(own.leadIn) },
+    }),
   };
 }

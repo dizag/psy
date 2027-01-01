@@ -1,13 +1,7 @@
-/* Без рамка и без собствен фон: стои в лента, която вече ги има. Иконката се
- * подравнява с десния край на лентата. */
-.icon-btn.theme-toggle {
-  width: 44px;
-  height: 44px;
+/* Иконката се подравнява с десния край на лентата, в която стои. */
+.theme-toggle {
+  --icon-size: 24px;
   margin-right: -10px;
-  border: 0;
-  background: none;
 
-  &::after { content: none; }
   &:focus-visible { outline-offset: -2px; }
-  & svg { width: 24px; height: 24px; }
 }

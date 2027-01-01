@@ -15,7 +15,12 @@
     <title>Пси-Тест</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Докато приложението се зареди; после на същото място идва views/Waiting.jsx. -->
+      <main class="waiting">
+        <div class="waiting-sign"><span class="loading-dots"><i></i><i></i><i></i></span></div>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

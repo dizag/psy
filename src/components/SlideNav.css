@@ -1,22 +1,12 @@
-/* Тиха навигация: само знаците, без кутия. --nav-ink е цветът им. Полето за натискане остава 44px. */
+/* Тиха навигация: само знаците, без кутия. --nav-ink е цветът им. */
 .slide-nav {
+  --icon-size: 18px;
+  --icon-stroke: 2.5;
+  --icon-hover: rgb(255 255 255 / .35);
+  --icon-hover-ink: currentColor;
   display: flex;
+  color: var(--nav-ink, #06243d);
 
-  & button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--nav-ink, #06243d);
-  }
-  @media (hover: hover) {
-    & button:hover { background: rgb(255 255 255 / .35); }
-  }
-  & button:focus-visible { outline: 2px solid var(--nav-ink, #06243d); outline-offset: -5px; }
-  & svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  & [data-icon='play'] { fill: currentColor; stroke-width: 1.5; }
+  & .icon-btn { border-radius: 50%; }
+  & .icon-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
 }

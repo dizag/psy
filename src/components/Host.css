@@ -2,6 +2,7 @@
 .host-figure {
   position: relative;
   height: 100%;
+  --wait-at: 42% auto auto var(--face-x, 72%);
   translate: 0 calc(var(--voice, 0) * 4px); /* леко кимане с гласа */
 
   & .host-talk { position: absolute; inset: 0; visibility: hidden; }

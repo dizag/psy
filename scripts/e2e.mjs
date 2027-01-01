@@ -3,36 +3,18 @@
 // hasText("32") firstише реда на T17 („32 въпроса") и T32 изобщо не се тестваше.
 // Инварианти: екранът е .result, заглавието съвпада с теста, 0 непопълнени.
 // Starтиране: node scripts/e2e.mjs [baseUrl]   (default http://127.0.0.1:4611/)
-import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { launch } from './browser.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BASE = process.argv[2] || 'http://127.0.0.1:4611/';
 const LANGUAGE = process.env.LANGUAGE_ID || 'bg';   // bg | en | fr
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
-// Кой Chromium да ползваме: default-ът на playwright, после каквото има в кеша.
-const CANDIDATES = [
-  undefined,
-  process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell',
-  process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-mac-arm64/chrome-headless-shell',
-  '/Users/dizag/.hermes/tools/chromium-1208/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
-];
 const WAIT = Number(process.env.WAIT ?? 8000); // при бавна мрежа се увеличава
-let browser = null;
-for (const exe of CANDIDATES) {
-  if (exe && !fs.existsSync(exe)) continue;
-  try {
-    const opts = { headless: true };
-    if (exe) opts.executablePath = exe;
-    browser = await chromium.launch(opts);
-    console.log('browser:', exe ? path.basename(exe) : 'playwright default');
-    break;
-  } catch (e) { console.log('launch fail:', String(e.message).split('\n')[0]); }
-}
-if (!browser) { console.log('NO BROWSER — npm i -D playwright && npx playwright install chromium'); process.exit(2); }
+const browser = await launch();
 
 const pub = path.join(__dirname, '..', 'public', 'tests');
 const manifest = JSON.parse(fs.readFileSync(path.join(pub, 'tests.json'), 'utf8'))

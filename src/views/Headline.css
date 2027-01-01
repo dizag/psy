@@ -1,0 +1,19 @@
+.bigscore {
+  margin-top: 6px;
+  font-size: clamp(3rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+
+  & small { display: block; margin-top: 6px; font-size: 1.0625rem; font-weight: 400; }
+}
+.bigfigure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+
+  & .figure { width: 72px; height: 72px; }
+}
+.axes { margin-top: 8px; font-size: 1.125rem; }

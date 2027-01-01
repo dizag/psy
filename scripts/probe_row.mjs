@@ -1,11 +1,8 @@
 // probe_row.mjs — отваря ред по номер и принтва какво се вижда (без попълване)
-import { chromium } from 'playwright';
+import { launch } from './browser.mjs';
 const BASE = 'http://127.0.0.1:4611/';
 const num = process.argv[2] || '32';
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: '/Users/dizag/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell'
-});
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 900, height: 1400 } });
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForSelector('.test-row', { timeout: 8000 });

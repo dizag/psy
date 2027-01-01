@@ -1,0 +1,14 @@
+/* Знакът е спрямо прозореца, за да не мърда, когато под него се появи лентата. */
+.waiting-sign {
+  position: fixed;
+  inset: 50% 0 auto;
+  display: grid;
+  justify-items: center;
+  margin-top: -27px;
+  pointer-events: none;
+
+  & p { margin-top: 12px; color: var(--muted); animation: waiting-text .2s .6s both; }
+}
+@keyframes waiting-text {
+  from { opacity: 0; }
+}
