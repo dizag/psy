@@ -12,7 +12,7 @@ function openingFor(script, memory, turn) {
   const kind = script.kindOf(turn);
   return [
     memory.greeted ? memory.returned && script.goingBack() : script.greeting(),
-    memory.kind !== kind && script.howTo(turn.choices, turn.picks),
+    memory.kind !== kind && script.howTo(turn),
   ].filter(Boolean).join(' ');
 }
 

@@ -9,7 +9,7 @@ function collect(chosen, ids, { choices, picks }) {
   return picks === choices.length && rest.length === 1 ? [...all, rest[0].id] : all;
 }
 
-/** turn: {text, choices, picks}; phrases: {script, matchReply} на езика; opening: какво да каже преди въпроса.
+/** turn: {text, choices, picks, shared}; phrases: {script, matchReply} на езика; opening: какво да каже преди въпроса.
  *  show({activity, heard, chosen}) описва какво става.
  *  → {kind: 'answer', ids} · {kind: 'command', name: 'back' | 'stop'} · {kind: 'waiting'} · null при отказ */
 export async function ask({ turn, phrases: { script, matchReply }, opening = '', voice, speaker, listener, signal, show }) {

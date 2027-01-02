@@ -36,7 +36,6 @@ export const vocabulary = {
 };
 
 export const lines = {
-  places: ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'],
   counts: ['', 'one', 'two', 'three', 'four', 'five', 'six'],
   shortWords: 3,
   quote: '“{name}”',
@@ -45,7 +44,7 @@ export const lines = {
   howRanking: 'Name the shapes one after another, starting with yours.',
   howSeveral: 'Tell me the numbers of {count} of them.',
   howShort: 'Answer with {options}.',
-  howOwn: 'Tell me which answer is closest to you: the first, the second and so on.',
+  howOwn: 'Tell me which answer is closest to you. Use its own words or its number.',
   greeting: 'Hello! I will ask the questions, and you answer out loud.',
   goingBack: 'All right, let’s go back.',
   silence: 'I didn’t hear you. {how}',

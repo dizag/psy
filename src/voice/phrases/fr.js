@@ -38,7 +38,6 @@ export const vocabulary = {
 };
 
 export const lines = {
-  places: ['Premièrement', 'Deuxièmement', 'Troisièmement', 'Quatrièmement', 'Cinquièmement', 'Sixièmement'],
   counts: ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'],
   shortWords: 4,
   quote: '« {name} »',
@@ -47,7 +46,7 @@ export const lines = {
   howRanking: 'Nommez les figures l’une après l’autre, en commençant par la vôtre.',
   howSeveral: 'Dites-moi les numéros de {count} d’entre elles.',
   howShort: 'Répondez par {options}.',
-  howOwn: 'Dites-moi quelle réponse vous correspond le mieux : la première, la deuxième, et ainsi de suite.',
+  howOwn: 'Dites-moi quelle réponse vous correspond le mieux, avec ses mots ou par son numéro.',
   greeting: 'Bonjour ! Je vous pose les questions, et vous me répondez à voix haute.',
   goingBack: 'D’accord, revenons en arrière.',
   silence: 'Je ne vous ai pas entendu. {how}',

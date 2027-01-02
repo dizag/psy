@@ -19,6 +19,9 @@ function ownText(question, id) {
 export const choicesOf = (test, question) =>
   optionsOf(test, question).map(o => ({ id: o.id, label: tidy(ownText(question, o.id) ?? o.label) }));
 
+/** Отговорите са общи за целия тест, а не само за този въпрос. */
+export const isShared = question => !question.options;
+
 /** Колко отговора иска въпросът; обикновено един. */
 export const picksOf = question => question.picks ?? 1;
 

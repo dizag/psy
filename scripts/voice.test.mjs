@@ -10,7 +10,7 @@ import { once, withSecondTry } from '../src/voice/recognizers/secondTry.js';
 import { Listener } from '../src/voice/listener.js';
 import { HOSTS } from '../src/cast/cast.js';
 import { sourceFor } from '../src/voice/sources/index.js';
-import { choicesOf, picksOf } from '../src/lib/choices.js';
+import { choicesOf, isShared, picksOf } from '../src/lib/choices.js';
 
 let fails = 0;
 const t = async (name, fn) => {
@@ -22,7 +22,7 @@ const load = (id, language = 'bg') => (language === 'bg' ? read(id) : withTexts(
 const IDS = fs.readdirSync(new URL('../public/tests/', import.meta.url)).filter(n => /^T\d+\.json$/.test(n)).map(n => n.slice(0, -5));
 const at = (id, qid, language) => {
   const test = load(id, language), q = qid ? test.questions.find(x => x.id === qid) : test.questions[0];
-  return { text: q.text, choices: choicesOf(test, q), picks: test.answer_mode === 'ranking' ? 5 : picksOf(q) };
+  return { text: q.text, choices: choicesOf(test, q), shared: isShared(q), picks: test.answer_mode === 'ranking' ? 5 : picksOf(q) };
 };
 /** Очаква номера на отговора (от 0), молба или null за „не разбрах“. */
 const { script, matchReply } = phrasebookFor('bg');
@@ -136,18 +136,41 @@ await t('слушане: отказ, докато моделът се сваля
   assert.equal(await heard, '');
 });
 await t('репликите: указание и изреждане', () => {
-  const say = turn => script.howTo(turn.choices, turn.picks);
+  const say = turn => script.howTo(turn);
   assert.equal(say(at('T14')), 'Отговаряйте с „да“, „не знам“ или „не“.');
   assert.match(say(at('T32')), /от едно до четири/);
-  assert.match(script.question(at('T20')), /Първо: .*Второ: .*Трето: /);
-  assert.ok(!script.question(at('T18')).includes('Първо'));
+  const turn = at('T20'), line = script.question(turn);
+  for (const { label } of turn.choices) assert.ok(line.includes(label.replace(/[.;,:]$/, '')), label);
+});
+
+await t('репликите: общите отговори не се четат след всеки въпрос', () => {
+  assert.equal(script.howTo(at('T16')), 'Отговаряйте с „да“, „не знам“ или „не“.');
+  for (const language of ['bg', 'en', 'fr']) {
+    for (const id of IDS) {
+      const turn = at(id, null, language);
+      if (turn.shared) assert.ok(phrasebookFor(language).script.question(turn).length <= turn.text.trim().length + 1, `${language} ${id}`);
+    }
+  }
+});
+await t('репликите: номерата на отговорите не се четат', () => {
+  for (const language of ['bg', 'en', 'fr']) {
+    const book = phrasebookFor(language);
+    for (const id of IDS) {
+      for (const { id: qid } of load(id, language).questions) {
+        const turn = at(id, qid, language), line = book.script.question(turn);
+        let rest = line; // без въпроса и отговорите не остава нищо освен препинателни знаци
+        for (const text of [turn.text, ...turn.choices.map(c => c.label)]) rest = rest.replace(text.trim().replace(/[\s.,;:]+$/, ''), '');
+        assert.doesNotMatch(rest, /[\p{L}\d]/u, `${language} ${id} ${qid}: ${rest}`);
+      }
+    }
+  }
 });
 
 /** Един и същ набор за другите езици: [тест, въпрос, [казано, очаквано]…]. */
 const ABROAD = {
   en: {
     places: ['the first', 'the second', 'the third', 'the fourth', 'the fifth', 'the sixth'],
-    how: [['T14', /^Answer with “yes”, “i don’t know” or “no”\.$/i], ['T32', /from one to four/], ['T20', /the first, the second/]],
+    how: [['T14', /^Answer with “yes”, “i don’t know” or “no”\.$/i], ['T32', /from one to four/], ['T20', /its own words or its number/]],
     hears: [
       ['T18', [['Yes.', 0], ['no...', 1], ['Yeah, sure.', 0], ['Of course not.', 1], ['I think so', 0], ["I don't think so.", 1], ['not really', 1], ['no, never', 1],
         ['Stop.', 'stop'], ['Repeat.', 'repeat'], ["I didn't hear you.", 'repeat'], ['Go back.', 'back'], ['yes no', null], ['pizza', null], ['', null], ['know', 1]]],
@@ -162,7 +185,7 @@ const ABROAD = {
   },
   fr: {
     places: ['le premier', 'la deuxième', 'la troisième', 'le quatrième', 'la cinquième', 'le sixième'],
-    how: [['T14', /^Répondez par « oui », « je ne sais pas » ou « non »\.$/], ['T32', /de un à quatre/], ['T20', /la première, la deuxième/]],
+    how: [['T14', /^Répondez par « oui », « je ne sais pas » ou « non »\.$/], ['T32', /de un à quatre/], ['T20', /ses mots ou par son numéro/]],
     hears: [
       ['T18', [['Oui.', 0], ['Non...', 1], ['Bien sûr.', 0], ['Bien sûr que non.', 1], ['Pas du tout.', 1], ['Je pense que oui', 0], ['non, jamais', 1], ['nom', 1],
         ['Stop.', 'stop'], ['Répétez.', 'repeat'], ["Je n'ai pas entendu.", 'repeat'], ['Retour.', 'back'], ['Revenir en arrière', 'back'], ['oui non', null], ['pizza', null]]],
@@ -204,7 +227,7 @@ for (const [language, { places, how, hears: cases }] of Object.entries(ABROAD)) 
     }
   });
   await t(`${language}: указанието`, () => {
-    for (const [id, want] of how) { const turn = at(id, null, language); assert.match(book.script.howTo(turn.choices, turn.picks), want); }
+    for (const [id, want] of how) { const turn = at(id, null, language); assert.match(book.script.howTo(turn), want); }
   });
   await t(`${language}: никъде не остава празно място`, () => {
     for (const turn of ['T14', 'T20', 'T32', 'T37'].map(id => at(id, null, language))) {
